@@ -1,0 +1,29 @@
+{% extends 'dashboard/crm_base.html' %}
+{% block crm_content %}
+<div class="form-header">
+  <h2>{% if form.instance.pk %}Kategori Düzenle{% else %}Yeni Kategori{% endif %}</h2>
+  <a class="btn" href="{% url 'dashboard:crm_categories' %}">← Geri Dön</a>
+</div>
+
+<form method="post" class="category-form">{% csrf_token %}
+  <div class="form-group">
+    <label>Kategori Adı:</label>
+    {{ form.name }}
+  </div>
+  <div class="btn-group">
+    <label>Üst Kategori:</label>
+    {{ form.parent }}
+  </div>
+  <div class="form-group">
+    <label>{{ form.is_active.label }}:</label>
+    {{ form.is_active }}
+  </div>
+  <div class="form-actions">
+    <button class="btn primary">Kaydet</button>
+    <a class="btn" href="{% url 'dashboard:crm_categories' %}">İptal</a>
+  </div>
+</form>
+{% endblock %}
+
+
+

@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="careers-hero">
+  <div class="c-hero-bg"></div>
+  <div class="c-hero-overlay"></div>
+  <div class="c-hero-layers">
+    <div class="c-layer l1" data-depth="0.03"></div>
+    <div class="c-layer l2" data-depth="0.06"></div>
+    <div class="c-layer l3" data-depth="0.09"></div>
+  </div>
+  <div class="container c-hero-content">
+    <h1>Kariyer</h1>
+    <p>Modern bir e-ticaret deneyimi inşa eden ekibe katılın.</p>
+    <a href="#roles" class="btn btn-primary">Açık Pozisyonlar</a>
+  </div>
+</div>
+
+<div class="container careers-main">
+  <section class="perks">
+    <h2>Neden Biz?</h2>
+    <div class="perks-grid">
+      <div class="perk"><div class="p-ico">💻</div><h3>Uzaktan/Hybrid</h3><p>Esnek çalışma modeli ile istediğiniz yerden üretin.</p></div>
+      <div class="perk"><div class="p-ico">📚</div><h3>Öğrenme Bütçesi</h3><p>Eğitim, konferans ve kitap destekleri.</p></div>
+      <div class="perk"><div class="p-ico">🧠</div><h3>Mentorluk</h3><p>Deneyimli ekip arkadaşları ile gelişim.</p></div>
+      <div class="perk"><div class="p-ico">⚖️</div><h3>Denge</h3><p>İş-özel hayat dengesine önem veriyoruz.</p></div>
+      <div class="perk"><div class="p-ico">🏥</div><h3>Sağlık</h3><p>Özel sağlık sigortası ve wellness destekleri.</p></div>
+      <div class="perk"><div class="p-ico">🎉</div><h3>Kültür</h3><p>Açık iletişim, saygı ve başarıyı kutlama.</p></div>
+    </div>
+  </section>
+
+  <section id="roles" class="roles">
+    <div class="roles-head">
+      <h2>Açık Pozisyonlar</h2>
+      <div class="roles-filters">
+        <select id="role-dept" class="filter">
+          <option value="">Tüm Departmanlar</option>
+          <option value="product">Ürün</option>
+          <option value="engineering">Mühendislik</option>
+          <option value="ops">Operasyon</option>
+          <option value="design">Tasarım</option>
+          <option value="marketing">Pazarlama</option>
+        </select>
+        <select id="role-type" class="filter">
+          <option value="">Tümü</option>
+          <option value="remote">Uzaktan</option>
+          <option value="hybrid">Hybrid</option>
+          <option value="onsite">Ofis</option>
+        </select>
+      </div>
+    </div>
+    <div class="roles-list" id="roles-list">
+      <a class="role" data-dept="product" data-type="hybrid" href="#" data-title="Ürün Yöneticisi" data-location="İstanbul • Hybrid • Orta/Kıdemli" data-apply="mailto:ik@sanalmarket.com?subject=Başvuru: Ürün Yöneticisi" data-desc="Ürün yol haritasını oluşturup, deneyimi sürekli iyileştirecek deneylere liderlik edeceksiniz." data-res="Kullanıcı araştırmaları yürüt; Yol haritası planla; Stakeholder iletişimini yönet; KPI'ları takip et" data-req="3+ yıl ürün yönetimi; Analitik düşünme; A/B test deneyimi; Türkçe/İngilizce iletişim">
+        <div class="r-title">Ürün Yöneticisi</div>
+        <div class="r-meta">İstanbul • Hybrid • Orta/Kıdemli</div>
+      </a>
+      <a class="role" data-dept="engineering" data-type="remote" href="#" data-title="Python Backend Geliştirici" data-location="Uzaktan • Orta/Kıdemli" data-apply="mailto:ik@sanalmarket.com?subject=Başvuru: Python Backend" data-desc="Ölçeklenebilir servisler geliştirip performans ve güvenliği birlikte ele alacağız." data-res="REST API geliştir; Veritabanı şeması tasarla; Test ve CI/CD; Performans izleme" data-req="3+ yıl Python/Django; SQL/NoSQL bilgisi; Bulut ve Docker; Temiz kod pratikleri">
+        <div class="r-title">Python Backend Geliştirici</div>
+        <div class="r-meta">Uzaktan • Orta/Kıdemli</div>
+      </a>
+      <a class="role" data-dept="design" data-type="remote" href="#" data-title="UI/UX Tasarımcısı" data-location="Uzaktan • Orta" data-apply="mailto:ik@sanalmarket.com?subject=Başvuru: UI/UX Tasarım" data-desc="Mobil öncelikli, erişilebilir ve yüksek dönüşümlü arayüzler tasarlayacaksınız." data-res="Wireframe ve prototip; Tasarım sistemine katkı; Kullanıcı testleri; Geliştiriciyle yakın çalışma" data-req="2+ yıl ürün tasarımı; Figma; Erişilebilirlik bilgisi; Portfolyo">
+        <div class="r-title">UI/UX Tasarımcısı</div>
+        <div class="r-meta">Uzaktan • Orta</div>
+      </a>
+      <a class="role" data-dept="ops" data-type="onsite" href="#" data-title="Operasyon Uzmanı" data-location="Ankara • Ofis • Junior/Orta" data-apply="mailto:ik@sanalmarket.com?subject=Başvuru: Operasyon" data-desc="Tedarik, stok ve kargo süreçlerinde verimlilik artıracak operasyonel iyileştirmeler yapacaksınız." data-res="Sipariş akışını izle; Tedarikçilerle koordine ol; SLA'leri takip et; Raporlama" data-req="1+ yıl operasyon; Excel/raporlama; İletişim becerileri; Problem çözme">
+        <div class="r-title">Operasyon Uzmanı</div>
+        <div class="r-meta">Ankara • Ofis • Junior/Orta</div>
+      </a>
+      <a class="role" data-dept="marketing" data-type="hybrid" href="#" data-title="Dijital Pazarlama Uzmanı" data-location="İzmir • Hybrid • Orta" data-apply="mailto:ik@sanalmarket.com?subject=Başvuru: Dijital Pazarlama" data-desc="Büyüme odaklı kampanyalar ve SEO/SEM faaliyetleri ile görünürlüğümüzü artıracağız." data-res="Kampanya kurguları; SEO/SEM; İçerik takvimi; Metri̇k analizi" data-req="2+ yıl dijital pazarlama; Google Ads/Analytics; Temel içerik üretimi; Analitik bakış">
+        <div class="r-title">Dijital Pazarlama Uzmanı</div>
+        <div class="r-meta">İzmir • Hybrid • Orta</div>
+      </a>
+    </div>
+    <div class="role-detail" id="role-detail" style="display:none;">
+      <div class="detail-head">
+        <div>
+          <div class="d-title" id="d-title"></div>
+          <div class="d-meta" id="d-meta"></div>
+        </div>
+        <a id="d-apply" class="btn btn-primary" href="#" target="_blank" rel="noopener">Başvur</a>
+      </div>
+      <div class="detail-body">
+        <div class="d-section">
+          <h3>Özet</h3>
+          <p id="d-desc"></p>
+        </div>
+        <div class="d-section">
+          <h3>Sorumluluklar</h3>
+          <ul id="d-res"></ul>
+        </div>
+        <div class="d-section">
+          <h3>Aranan Nitelikler</h3>
+          <ul id="d-req"></ul>
+        </div>
+      </div>
+    </div>
+    <div class="roles-empty" id="roles-empty" style="display:none;">Kriterlere uygun pozisyon bulunamadı.</div>
+  </section>
+
+  <section class="careers-cta">
+    <div class="cta-card">
+      <h2>Aradığınızı Bulamadınız mı?</h2>
+      <p>Genel başvuru bırakın, yeni pozisyonlar açıldığında sizi haberdar edelim.</p>
+      <a class="btn btn-primary" href="mailto:ik@sanalmarket.com?subject=Genel Başvuru">Genel Başvuru</a>
+    </div>
+  </section>
+</div>
+
+<style>
+.careers-hero{position:relative;padding:72px 0 100px;background:linear-gradient(135deg,var(--brand-accent-2),var(--brand-accent));color:#fff;overflow:hidden}
+.c-hero-bg{position:absolute;inset:0;background-image:radial-gradient(circle at 25% 25%,rgba(255,255,255,.1) 1px,transparent 1px),radial-gradient(circle at 75% 75%,rgba(255,255,255,.1) 1px,transparent 1px);background-size:42px 42px;animation:float 18s ease-in-out infinite}
+.c-hero-overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,0))}
+.c-hero-layers .c-layer{position:absolute;inset:0;pointer-events:none}
+.c-hero-layers .l1{background:radial-gradient(600px 300px at 20% 80%,rgba(255,255,255,.12),transparent);mix-blend-mode:overlay}
+.c-hero-layers .l2{background:radial-gradient(400px 220px at 80% 30%,rgba(255,255,255,.08),transparent);mix-blend-mode:overlay}
+.c-hero-layers .l3{background:radial-gradient(500px 260px at 50% 50%,rgba(0,0,0,.18),transparent)}
+.c-hero-content{text-align:center;position:relative;z-index:2}
+.c-hero-content h1{margin:0 0 8px 0;font-size:40px;font-weight:800;letter-spacing:-.5px}
+.c-hero-content p{margin:0 0 12px 0;opacity:.95}
+
+.careers-main{padding:40px 20px}
+.perks h2,.roles h2{text-align:center;color:#111827;margin:0 0 16px 0}
+.perks-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.perk{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px;text-align:center;transition:transform .2s,box-shadow .2s}
+.perk:hover{transform:translateY(-4px);box-shadow:0 25px 40px rgba(0,0,0,.08)}
+.p-ico{font-size:22px;margin-bottom:8px}
+
+.roles{padding:28px 0}
+.roles-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.roles-filters .filter{padding:10px 12px;border:1px solid #e5e7eb;border-radius:10px;background:#fff;color:#111827}
+.roles-list{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
+.role{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid #e5e7eb;border-radius:12px;text-decoration:none;color:#111827;background:#fff;transition:transform .2s,box-shadow .2s}
+.role:hover{transform:translateY(-3px);box-shadow:0 15px 30px rgba(0,0,0,.06)}
+.r-title{font-weight:800}
+.r-meta{color:#6b7280;font-size:12px}
+.roles-empty{margin-top:12px;color:#6b7280}
+
+.role-detail{margin-top:14px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;padding:14px;box-shadow:0 10px 20px rgba(0,0,0,.04)}
+.detail-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.d-title{font-weight:800;font-size:18px;color:#111827}
+.d-meta{color:#6b7280;font-size:12px}
+.d-section{margin-top:10px}
+.d-section h3{margin:0 0 6px 0;color:#111827;font-size:14px}
+.d-section ul{margin:0;padding-left:18px;color:#374151}
+
+.careers-cta{padding:24px 0}
+.cta-card{background:linear-gradient(135deg,#3b82f6,#6366f1);color:#fff;border-radius:16px;padding:24px;text-align:center;box-shadow:0 20px 40px rgba(59,130,246,.25)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;border-radius:10px;text-decoration:none;font-weight:700;border:none;cursor:pointer;transition:all .2s}
+.btn-primary{background:#fff;color:#111827}
+.btn-primary:hover{transform:translateY(-2px);filter:brightness(.95)}
+
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@media (max-width:768px){.c-hero-content h1{font-size:28px}}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  const layers=document.querySelectorAll('.careers-hero .c-layer');
+  if(layers.length){document.addEventListener('mousemove',e=>{const cx=window.innerWidth/2,cy=window.innerHeight/2;const dx=(e.clientX-cx)/cx,dy=(e.clientY-cy)/cy;layers.forEach(l=>{const d=parseFloat(l.getAttribute('data-depth')||'0.03');l.style.transform=`translate(${dx*d*30}px, ${dy*d*30}px)`;});});}
+  const dept=document.getElementById('role-dept');
+  const type=document.getElementById('role-type');
+  const list=document.getElementById('roles-list');
+  const empty=document.getElementById('roles-empty');
+  const detail=document.getElementById('role-detail');
+  const dTitle=document.getElementById('d-title');
+  const dMeta=document.getElementById('d-meta');
+  const dDesc=document.getElementById('d-desc');
+  const dRes=document.getElementById('d-res');
+  const dReq=document.getElementById('d-req');
+  const dApply=document.getElementById('d-apply');
+
+  function apply(){
+    const d=(dept&&dept.value)||''; const t=(type&&type.value)||'';
+    const items=list.querySelectorAll('.role');
+    let visible=0;
+    items.forEach(i=>{const md=i.getAttribute('data-dept'); const mt=i.getAttribute('data-type');
+      const ok=(d?md===d:true)&&(t?mt===t:true);
+      i.style.display=ok?'flex':'none'; if(ok) visible++;});
+    empty.style.display=visible? 'none':'block';
+    if(visible===0){detail.style.display='none';}
+  }
+  if(dept) dept.addEventListener('change',apply);
+  if(type) type.addEventListener('change',apply);
+  apply();
+
+  list.querySelectorAll('.role').forEach(item=>{
+    item.addEventListener('click', (e)=>{
+      e.preventDefault();
+      dTitle.textContent=item.getAttribute('data-title');
+      dMeta.textContent=item.getAttribute('data-location');
+      dDesc.textContent=item.getAttribute('data-desc');
+      dApply.href=item.getAttribute('data-apply');
+      // lists
+      dRes.innerHTML='';
+      dReq.innerHTML='';
+      (item.getAttribute('data-res')||'').split(';').map(s=>s.trim()).filter(Boolean).forEach(s=>{ const li=document.createElement('li'); li.textContent=s; dRes.appendChild(li); });
+      (item.getAttribute('data-req')||'').split(';').map(s=>s.trim()).filter(Boolean).forEach(s=>{ const li=document.createElement('li'); li.textContent=s; dReq.appendChild(li); });
+      detail.style.display='block';
+      detail.scrollIntoView({behavior:'smooth', block:'start'});
+    });
+  });
+});
+</script>
+{% endblock %}

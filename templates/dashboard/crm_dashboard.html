@@ -1,0 +1,196 @@
+{% extends 'dashboard/crm_base.html' %}
+{% block crm_content %}
+<div class="admin-content">
+  <div class="admin-content-header">
+    <h1 class="admin-content-title">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+      </svg>
+      CRM Dashboard
+    </h1>
+  </div>
+
+  <!-- İstatistik Kartları -->
+  <div class="admin-cards">
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <h3 class="admin-card-title">Toplam Satış</h3>
+        <div class="admin-card-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2-3-.895-3-2-1.343-2-3-2-3-.895-3-2 1.343-2 3-2z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2 12.5a10 10 0 1010 0 10 10 0 00-10 0z" />
+          </svg>
+        </div>
+      </div>
+      <div class="admin-card-value">{{ total_sales }} ₺</div>
+      <p class="admin-card-description">Bu ay toplam satış tutarı</p>
+    </div>
+    
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <h3 class="admin-card-title">Aktif Sipariş</h3>
+        <div class="admin-card-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+          </svg>
+        </div>
+      </div>
+      <div class="admin-card-value">{{ active_orders }}</div>
+      <p class="admin-card-description">Bekleyen sipariş sayısı</p>
+    </div>
+    
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <h3 class="admin-card-title">Toplam Kullanıcı</h3>
+        <div class="admin-card-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
+          </svg>
+        </div>
+      </div>
+      <div class="admin-card-value">{{ total_users }}</div>
+      <p class="admin-card-description">Kayıtlı kullanıcı sayısı</p>
+    </div>
+    
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <h3 class="admin-card-title">Toplam Ürün</h3>
+        <div class="admin-card-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+          </svg>
+        </div>
+      </div>
+      <div class="admin-card-value">{{ total_products }}</div>
+      <p class="admin-card-description">Aktif ürün sayısı</p>
+    </div>
+  </div>
+
+  <!-- Grafikler -->
+  <div class="admin-cards">
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <h3 class="admin-card-title">Aylık Satış Grafiği</h3>
+      </div>
+      <canvas id="salesChart" width="400" height="200"></canvas>
+    </div>
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <h3 class="admin-card-title">Kategori Dağılımı</h3>
+      </div>
+      <canvas id="categoryChart" width="400" height="200"></canvas>
+    </div>
+  </div>
+
+  <!-- Detay Listeleri -->
+  <div class="admin-cards">
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <h3 class="admin-card-title">En Çok Satan Ürünler</h3>
+      </div>
+      <div class="admin-table-container">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Ürün</th>
+              <th>Satış Adedi</th>
+              <th>Toplam Gelir</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in top_products %}
+            <tr>
+              <td>{{ p.product__name }}</td>
+              <td>{{ p.total_qty }} adet</td>
+              <td>{{ p.total_revenue }} ₺</td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="3" style="text-align: center; color: #718096;">Veri yok.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <h3 class="admin-card-title">Son Kullanıcılar</h3>
+      </div>
+      <div class="admin-table-container">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Kullanıcı</th>
+              <th>Kayıt Tarihi</th>
+              <th>Rol</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in new_users %}
+            <tr>
+              <td>{{ p.username }}</td>
+              <td>{{ p.date_joined|date:'d.m.Y' }}</td>
+              <td>{{ p.get_role_display }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="3" style="text-align: center; color: #718096;">Veri yok.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Satış Grafiği
+const salesCtx = document.getElementById('salesChart').getContext('2d');
+new Chart(salesCtx, {
+  type: 'line',
+  data: {
+    labels: ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran'],
+    datasets: [{
+      label: 'Aylık Satış (₺)',
+      data: [12000, 19000, 15000, 25000, 22000, 30000],
+      borderColor: '#ff6a00',
+      backgroundColor: 'rgba(255, 106, 0, 0.1)',
+      tension: 0.4
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { display: false }
+    },
+    scales: {
+      y: { beginAtZero: true }
+    }
+  }
+});
+
+// Kategori Dağılımı
+const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+new Chart(categoryCtx, {
+  type: 'doughnut',
+  data: {
+    labels: ['Elektronik', 'Giyim', 'Kitap', 'Ev & Yaşam'],
+    datasets: [{
+      data: [35, 25, 20, 20],
+      backgroundColor: ['#ff6a00', '#0b1d3a', '#4CAF50', '#2196F3']
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { position: 'bottom' }
+    }
+  }
+});
+</script>
+{% endblock %}
+
+

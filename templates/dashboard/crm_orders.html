@@ -1,0 +1,152 @@
+{% extends 'dashboard/crm_base.html' %}
+{% block crm_content %}
+<div class="admin-content">
+  <div class="admin-content-header">
+    <h1 class="admin-content-title">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+      </svg>
+      Sipariş Yönetimi
+    </h1>
+    <div class="admin-content-actions">
+      <a href="{% url 'dashboard:crm' %}" class="admin-btn admin-btn-primary">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+          <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
+        </svg>
+        Ana Sayfaya Dön
+      </a>
+    </div>
+  </div>
+
+  <div class="admin-table-container">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Sipariş</th>
+          <th>Müşteri</th>
+          <th>Tarih</th>
+          <th>Tutar</th>
+          <th>Durum</th>
+          <th>İşlemler</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+        <tr>
+          <td>
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <div style="width: 48px; height: 48px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="white" viewBox="0 0 16 16">
+                  <path d="M0 2.5A1.5 1.5 0 0 1 1.5 1h11A1.5 1.5 0 0 1 14 2.5v10a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 0 12.5v-10zM1.5 2a.5.5 0 0 0-.5.5v10a.5.5 0 0 0 .5.5h11a.5.5 0 0 0 .5-.5v-10a.5.5 0 0 0-.5-.5h-11z"/>
+                  <path d="M1 5.5A.5.5 0 0 1 1.5 5h11a.5.5 0 0 1 0 1h-11A.5.5 0 0 1 1 5.5zm0 3A.5.5 0 0 1 1.5 8h11a.5.5 0 0 1 0 1h-11A.5.5 0 0 1 1 8.5zm0 3A.5.5 0 0 1 1.5 11h11a.5.5 0 0 1 0 1h-11A.5.5 0 0 1 1 11.5z"/>
+                </svg>
+              </div>
+              <div>
+                <div style="font-weight: 600; color: #2d3748;">#{{ order.pk }}</div>
+                <div style="font-size: 12px; color: #718096;">{{ order.items.count }} ürün</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <div style="width: 32px; height: 32px; background: #10b981; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 12px; font-weight: 600;">
+                {{ order.user.username|first|upper }}
+              </div>
+              <div>
+                <div style="font-weight: 500; color: #2d3748;">{{ order.user.username }}</div>
+                <div style="font-size: 12px; color: #718096;">{{ order.user.email }}</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div>
+              <div style="font-weight: 500; color: #2d3748;">{{ order.created_at|date:'d.m.Y' }}</div>
+              <div style="font-size: 12px; color: #718096;">{{ order.created_at|date:'H:i' }}</div>
+            </div>
+          </td>
+          <td>
+            <span style="font-weight: 700; color: #059669; font-size: 16px;">{{ order.total_amount }} ₺</span>
+          </td>
+          <td>
+            {% if order.status == 'pending' %}
+              <span style="background: #fef3c7; color: #d97706; padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: 500;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16" style="margin-right: 4px;">
+                  <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                </svg>
+                Beklemede
+              </span>
+            {% elif order.status == 'processing' %}
+              <span style="background: #dbeafe; color: #2563eb; padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: 500;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16" style="margin-right: 4px;">
+                  <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                </svg>
+                İşleniyor
+              </span>
+            {% elif order.status == 'shipped' %}
+              <span style="background: #f0f9ff; color: #0369a1; padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: 500;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16" style="margin-right: 4px;">
+                  <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                </svg>
+                Kargoda
+              </span>
+            {% elif order.status == 'delivered' %}
+              <span style="background: #f0fdf4; color: #16a34a; padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: 500;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16" style="margin-right: 4px;">
+                  <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.97a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
+                </svg>
+                Teslim Edildi
+              </span>
+            {% elif order.status == 'cancelled' %}
+              <span style="background: #fef2f2; color: #dc2626; padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: 500;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16" style="margin-right: 4px;">
+                  <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                </svg>
+                İptal Edildi
+              </span>
+            {% else %}
+              <span style="background: #f3f4f6; color: #6b7280; padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: 500;">
+                {{ order.get_status_display }}
+              </span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="admin-table-actions">
+              <a href="{% url 'dashboard:crm_order_detail' order.id %}" class="admin-table-btn admin-table-btn-view">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16">
+                  <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8zM1.173 8a13.133 13.133 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.133 13.133 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5c-2.12 0-3.879-1.168-5.168-2.457A13.134 13.134 0 0 1 1.172 8z"/>
+                  <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0z"/>
+                </svg>
+                Görüntüle
+              </a>
+              <a href="{% url 'dashboard:crm_order_status' order.id %}" class="admin-table-btn admin-table-btn-edit">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16">
+                  <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168l10-10zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207 11.207 2.5zm1.586 1.586L13.5 6.207 14.793 7.5 13.5 8.793 12.207 7.5l1.586-1.586z"/>
+                </svg>
+                Durum Değiştir
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" style="text-align: center; padding: 40px; color: #718096;">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 16px;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="#d1d5db" viewBox="0 0 16 16">
+                <path d="M0 2.5A1.5 1.5 0 0 1 1.5 1h11A1.5 1.5 0 0 1 14 2.5v10a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 0 12.5v-10zM1.5 2a.5.5 0 0 0-.5.5v10a.5.5 0 0 0 .5.5h11a.5.5 0 0 0 .5-.5v-10a.5.5 0 0 0-.5-.5h-11z"/>
+                <path d="M1 5.5A.5.5 0 0 1 1.5 5h11a.5.5 0 0 1 0 1h-11A.5.5 0 0 1 1 5.5zm0 3A.5.5 0 0 1 1.5 8h11a.5.5 0 0 1 0 1h-11A.5.5 0 0 1 1 8.5zm0 3A.5.5 0 0 1 1.5 11h11a.5.5 0 0 1 0 1h-11A.5.5 0 0 1 1 11.5z"/>
+              </svg>
+              <div>
+                <div style="font-size: 18px; font-weight: 600; margin-bottom: 8px;">Henüz sipariş bulunmuyor</div>
+                <div style="font-size: 14px; color: #9ca3af;">Müşteriler sipariş verdiğinde burada görünecek</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+

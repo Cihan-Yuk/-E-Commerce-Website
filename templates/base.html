@@ -1,0 +1,179 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <title>{% block title %}SanalMarket{% endblock %}</title>
+    <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    <link rel="stylesheet" href="{% static 'css/product-cards.css' %}">
+    
+    <!-- Admin/Seller Header CSS -->
+    {% if user.is_authenticated %}
+        {% if user.role == 'super_admin' or user.role == 'seller' %}
+            <link rel="stylesheet" href="{% static 'css/admin-header.css' %}">
+            <link rel="stylesheet" href="{% static 'css/admin-layout.css' %}">
+        {% endif %}
+    {% endif %}
+    
+    <!-- Customer Header CSS -->
+    {% if user.is_authenticated and user.role == 'customer' %}
+        <link rel="stylesheet" href="{% static 'css/customer-header.css' %}">
+    {% endif %}
+    
+    <!-- Modern Seller Dashboard CSS -->
+    {% if user.is_authenticated and user.role == 'seller' and 'seller' in request.resolver_match.url_name %}
+        <link rel="stylesheet" href="{% static 'css/seller-dashboard-modern.css' %}">
+    {% endif %}
+    
+    <!-- Extra CSS Block -->
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+            <script>
+            // Force refresh if page is restored from bfcache (e.g., after login/logout)
+            window.addEventListener('pageshow', function (event) {
+                if (event.persisted) {
+                    window.location.reload();
+                }
+            });
+            </script>
+            {% if user.is_authenticated %}
+            {% if user.role == 'super_admin' %}
+                {% include 'admin_header.html' %}
+            {% elif user.role == 'seller' %}
+                {% include 'admin_header.html' %}
+            {% elif user.role == 'customer' %}
+                {% include 'customer_header.html' %}
+            {% endif %}
+        {% else %}
+            <header>
+                <nav>
+                    <div class="nav-container">
+                        <div class="nav-brand">
+                            <a href="{% url 'homepage' %}">SanalMarket</a>
+                        </div>
+                        <div class="nav-menu">
+                            {% comment %} Cart removed {% endcomment %}
+                            <a href="{% url 'users:login' %}">Giriş</a>
+                            <a href="{% url 'users:register' %}">Kayıt Ol</a>
+                        </div>
+                    </div>
+                </nav>
+            </header>
+        {% endif %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-top">
+            <div class="container footer-grid">
+                <div class="footer-brand">
+                    <a href="{% url 'homepage' %}" class="footer-logo">SanalMarket</a>
+                    <p class="footer-desc">Güvenli alışveriş, hızlı teslimat, modern deneyim. Her gün onlarca yeni ürün ve kampanya ile yanınızdayız.</p>
+                    <div class="footer-badges">
+                        <span class="badge-pill">Güvenli Ödeme</span>
+                        <span class="badge-pill">Hızlı Teslimat</span>
+                        <span class="badge-pill">Kolay İade</span>
+                    </div>
+                    <ul class="footer-links" style="margin-top:10px;">
+                        <li><a href="mailto:destek@sanalmarket.com">destek@sanalmarket.com</a></li>
+                        <li><a href="tel:+908508850000">+90 (850) 885 00 00</a></li>
+                        <li><a href="#">İstanbul, Türkiye</a></li>
+                        <li><a href="#">Hafta içi 09:00 - 18:00</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4 class="footer-title">Kurumsal</h4>
+                    <ul class="footer-links">
+                        <li><a href="{% url 'about' %}">Hakkımızda</a></li>
+                        <li><a href="{% url 'careers' %}">Kariyer</a></li>
+                        <li><a href="{% url 'press' %}">Basın Bültenleri</a></li>
+                        <li><a href="{% url 'contact' %}">İletişim</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4 class="footer-title">Destek</h4>
+                    <ul class="footer-links">
+                        <li><a href="{% url 'faq' %}">Sıkça Sorulan Sorular</a></li>
+                        <li><a href="{% url 'returns' %}">İade ve Değişim</a></li>
+                        <li><a href="{% url 'shipping' %}">Teslimat ve Kargo</a></li>
+                        <li><a href="{% url 'privacy' %}">Gizlilik Politikası</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4 class="footer-title">Hesabım</h4>
+                    <ul class="footer-links">
+                        {% if user.is_authenticated %}
+                            <li><a href="{% url 'users:profile' %}">Profilim</a></li>
+                            <li><a href="{% url 'orders:my_orders' %}">Siparişlerim</a></li>
+                            <li><a href="{% url 'users:addresses' %}">Adreslerim</a></li>
+                            <li><a href="{% url 'users:favorites' %}">Favorilerim</a></li>
+                        {% else %}
+                            <li><a href="{% url 'users:login' %}">Giriş Yap</a></li>
+                            <li><a href="{% url 'users:register' %}">Kayıt Ol</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4 class="footer-title">Bizi Takip Edin</h4>
+                    <div class="socials">
+                        <a href="https://instagram.com/" target="_blank" rel="noopener" aria-label="Instagram" class="social-btn">IG</a>
+                        <a href="https://twitter.com/" target="_blank" rel="noopener" aria-label="Twitter/X" class="social-btn">X</a>
+                        <a href="https://youtube.com/" target="_blank" rel="noopener" aria-label="YouTube" class="social-btn">YT</a>
+                        <a href="https://linkedin.com/" target="_blank" rel="noopener" aria-label="LinkedIn" class="social-btn">in</a>
+                    </div>
+                    <div class="payments">
+                        <span class="pay-badge">Visa</span>
+                        <span class="pay-badge">Mastercard</span>
+                        <span class="pay-badge">Amex</span>
+                        <span class="pay-badge">iyzico</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container footer-bottom-inner">
+                <p class="copyright">&copy; {% now 'Y' %} SanalMarket. Tüm hakları saklıdır.</p>
+                <ul class="footer-bottom-links">
+                    <li><a href="#">Kullanım Şartları</a></li>
+                    <li><a href="#">Çerez Politikası</a></li>
+                    <li><a href="#">KVKK Aydınlatma Metni</a></li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{% static 'js/app.js' %}"></script>
+    {# Quick-buy devre dışı: performans incelemesi için #}
+    {# <script src="{% static 'js/quick-buy.js' %}"></script> #}
+    
+    <!-- Admin/Seller Header JavaScript -->
+    {% if user.is_authenticated %}
+        {% if user.role == 'super_admin' or user.role == 'seller' %}
+            <script src="{% static 'js/admin-header.js' %}"></script>
+        {% endif %}
+    {% endif %}
+    
+    <!-- Customer Header JavaScript -->
+    {% if user.is_authenticated and user.role == 'customer' %}
+        <script src="{% static 'js/customer-header.js' %}"></script>
+    {% endif %}
+    
+    <!-- Satıcı Dashboard için özel JavaScript -->
+    {% if user.is_authenticated and user.role == 'seller' and 'seller' in request.resolver_match.url_name %}
+        <script src="{% static 'js/seller-dashboard.js' %}"></script>
+    {% endif %}
+    
+    <!-- Extra JS Block -->
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
+
+

@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="ret-hero">
+  <div class="r-bg"></div>
+  <div class="r-ov"></div>
+  <div class="r-layers">
+    <div class="r-layer l1" data-depth="0.03"></div>
+    <div class="r-layer l2" data-depth="0.06"></div>
+    <div class="r-layer l3" data-depth="0.09"></div>
+  </div>
+  <div class="container r-content">
+    <h1>İade & Değişim</h1>
+    <p>Basit, hızlı ve şeffaf süreçler. Çoğu ürün için 14 gün içinde iade.</p>
+  </div>
+</div>
+
+<div class="container returns-main">
+  <section class="highlights">
+    <div class="h-grid">
+      <div class="h-card">
+        <div class="h-ico">⏳</div>
+        <h3>14 Gün İade</h3>
+        <p>Çoğu ürün için 14 gün içinde koşulsuz iade hakkınız bulunur.</p>
+      </div>
+      <div class="h-card">
+        <div class="h-ico">🚚</div>
+        <h3>Ücretsiz Kargo*</h3>
+        <p>Ayıplı/hasarlı ürünlerde iade kargo ücreti bize aittir.</p>
+      </div>
+      <div class="h-card">
+        <div class="h-ico">🔁</div>
+        <h3>Kolay Değişim</h3>
+        <p>Uygun ürünlerde beden/renk değişimi hızla gerçekleştirilir.</p>
+      </div>
+      <div class="h-card">
+        <div class="h-ico">🔒</div>
+        <h3>Güvenli Süreç</h3>
+        <p>Durum takibini profilinizden adım adım izleyebilirsiniz.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="steps">
+    <h2>İade Süreci</h2>
+    <div class="s-grid">
+      <div class="s-step">
+        <span class="s-num">1</span>
+        <h4>Talep Oluşturun</h4>
+        <p>Profil > Siparişlerim bölümünden ilgili sipariş için “İade/Değişim” butonuna tıklayın.</p>
+      </div>
+      <div class="s-step">
+        <span class="s-num">2</span>
+        <h4>Paketleyin</h4>
+        <p>Ürünü orijinal ambalajı ve faturasıyla birlikte güvenli şekilde paketleyin.</p>
+      </div>
+      <div class="s-step">
+        <span class="s-num">3</span>
+        <h4>Kargo Etiketi</h4>
+        <p>Size ileteceğimiz iade kodu/etiketi ile anlaşmalı kargoya verin.</p>
+      </div>
+      <div class="s-step">
+        <span class="s-num">4</span>
+        <h4>İade/Değişim</h4>
+        <p>Ürün incelemesinin ardından iade/değişim işleminiz tamamlanır.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ret-faq">
+    <h2>İade Politikası (Özet)</h2>
+    <div class="p-grid">
+      <div class="p-item">
+        <h4>Hijyen Ürünleri</h4>
+        <p>Kozmetik, iç giyim, kulaklık vb. ürünlerde iade ancak ambalajı açılmamışsa mümkündür.</p>
+      </div>
+      <div class="p-item">
+        <h4>Eksik/Hasarlı Ürün</h4>
+        <p>Kargo tesliminde tutanak tutturun ve destek ekibimizle iletişime geçin.</p>
+      </div>
+      <div class="p-item">
+        <h4>İade Süresi</h4>
+        <p>Teslimden itibaren 14 gün. Kampanya ve hediye ürün koşulları farklı olabilir.</p>
+      </div>
+      <div class="p-item">
+        <h4>İade Ücreti</h4>
+        <p>Ayıplı/hasarlı ürünlerde kargo ücretsizdir, diğer iadelerde yönergeye göre değişir.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ret-form">
+    <div class="rf-card">
+      <h2>İade/Değişim Talebi</h2>
+      <p class="muted">Form örnektir. Başvurularınız için lütfen hesabınızdaki “Siparişlerim” bölümünü kullanın.</p>
+      <form onsubmit="event.preventDefault(); this.reset(); this.querySelector('.rf-success').style.display='block'; setTimeout(()=>this.querySelector('.rf-success').style.display='none', 2000);">
+        <div class="g2">
+          <div class="fg"><label>Sipariş No</label><input type="text" placeholder="#123456" required></div>
+          <div class="fg"><label>E‑posta</label><input type="email" required></div>
+        </div>
+        <div class="g2">
+          <div class="fg"><label>Talep Türü</label>
+            <select required>
+              <option value="">Seçiniz</option>
+              <option>İade</option>
+              <option>Değişim</option>
+            </select>
+          </div>
+          <div class="fg"><label>Kargo Durumu</label>
+            <select>
+              <option>Ürün teslim alındı</option>
+              <option>Ürün kargoda</option>
+            </select>
+          </div>
+        </div>
+        <div class="fg"><label>Açıklama</label><textarea rows="5" placeholder="Kısa açıklama..." required></textarea></div>
+        <div class="f-actions"><button class="btn btn-primary" type="submit">Talebi Gönder</button></div>
+        <div class="rf-success" style="display:none;">Talep alındı (örnek). Lütfen hesabınızdaki süreci takip edin.</div>
+      </form>
+    </div>
+  </section>
+</div>
+
+<style>
+.ret-hero{position:relative;padding:72px 0 90px;background:linear-gradient(135deg,var(--brand-accent-2),var(--brand-accent));color:#fff;overflow:hidden}
+.r-bg{position:absolute;inset:0;background-image:radial-gradient(circle at 25% 25%,rgba(255,255,255,.1) 1px,transparent 1px),radial-gradient(circle at 75% 75%,rgba(255,255,255,.1) 1px,transparent 1px);background-size:42px 42px;animation:float 18s ease-in-out infinite}
+.r-ov{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,0))}
+.r-layers .r-layer{position:absolute;inset:0;pointer-events:none}
+.r-layers .l1{background:radial-gradient(600px 300px at 20% 80%,rgba(255,255,255,.12),transparent);mix-blend-mode:overlay}
+.r-layers .l2{background:radial-gradient(400px 220px at 80% 30%,rgba(255,255,255,.08),transparent);mix-blend-mode:overlay}
+.r-layers .l3{background:radial-gradient(500px 260px at 50% 50%,rgba(0,0,0,.18),transparent)}
+.r-content{text-align:center;position:relative;z-index:2}
+.r-content h1{margin:0 0 8px 0;font-size:40px;font-weight:800;letter-spacing:-.5px}
+.r-content p{margin:0;opacity:.95}
+
+.returns-main{padding:40px 20px}
+.h-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.h-card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px;text-align:center;transition:transform .2s,box-shadow .2s}
+.h-card:hover{transform:translateY(-3px);box-shadow:0 15px 30px rgba(0,0,0,.06)}
+.h-ico{font-size:22px;margin-bottom:6px}
+
+.steps h2{margin:16px 0 8px 0;color:#111827;text-align:center}
+.s-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.s-step{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px;text-align:center}
+.s-num{display:inline-flex;width:28px;height:28px;align-items:center;justify-content:center;border-radius:9999px;background:#eef2ff;color:#4f46e5;font-weight:800;margin-bottom:6px}
+
+.ret-faq h2{margin:16px 0 8px 0;color:#111827;text-align:center}
+.p-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.p-item{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px}
+
+.ret-form .rf-card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px;box-shadow:0 20px 40px rgba(0,0,0,.04);margin-top:16px}
+.muted{color:#6b7280}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fg{display:flex;flex-direction:column;gap:6px}
+.fg label{font-size:12px;color:#6b7280}
+.fg input,.fg textarea, .fg select{border:1px solid #e5e7eb;border-radius:10px;padding:10px;background:#fff;color:#111827}
+.f-actions{margin-top:8px;display:flex;justify-content:flex-end}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;border-radius:10px;text-decoration:none;font-weight:700;border:none;cursor:pointer;transition:all .2s}
+.btn-primary{background:#4f46e5;color:#fff}
+.btn-primary:hover{transform:translateY(-2px);filter:brightness(.95)}
+
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@media (max-width:768px){.r-content h1{font-size:28px}; .g2{grid-template-columns:1fr}}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  const layers=document.querySelectorAll('.ret-hero .r-layer');
+  if(layers.length){document.addEventListener('mousemove',e=>{const cx=window.innerWidth/2,cy=window.innerHeight/2;const dx=(e.clientX-cx)/cx,dy=(e.clientY-cy)/cy;layers.forEach(l=>{const d=parseFloat(l.getAttribute('data-depth')||'0.03');l.style.transform=`translate(${dx*d*30}px, ${dy*d*30}px)`;});});}
+});
+</script>
+{% endblock %}

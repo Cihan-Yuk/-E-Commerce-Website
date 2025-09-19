@@ -1,0 +1,328 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Siparişlerim - SanalMarket{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/orders.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="orders-container">
+  <!-- Orders Header -->
+  <div class="orders-header">
+    <div class="orders-header-bg">
+      <div class="orders-header-overlay"></div>
+    </div>
+    <div class="orders-header-content">
+      <div class="orders-header-info">
+        <div class="orders-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M0 1.5A.5.5 0 0 1 .5 1H2l1 2h11a.5.5 0 0 1 .49.598l-1.5 7A.5.5 0 0 1 12 11H4a.5.5 0 0 1-.49-.402L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM4 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm8 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/>
+          </svg>
+        </div>
+        <div class="orders-title-section">
+          <h1>Siparişlerim</h1>
+          <p>{{ orders|length }} siparişiniz bulunuyor</p>
+          <div class="orders-stats">
+            <div class="stat-item">
+              <span class="stat-number">{{ orders|length }}</span>
+              <span class="stat-label">Toplam Sipariş</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number">{{ orders|length }}</span>
+              <span class="stat-label">Bu Sayfa</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number">{{ total_spent|default:0 }} ₺</span>
+              <span class="stat-label">Toplam Harcama</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="orders-header-actions">
+        <a href="{% url 'products:list' %}" class="btn btn-outline">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/>
+            <path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2h-12zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1h12z"/>
+          </svg>
+          Alışverişe Dön
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Orders Content -->
+  <div class="orders-content">
+    {% if orders %}
+      <!-- Filters and Sort -->
+      <div class="orders-controls">
+        <div class="orders-filters">
+          <div class="filter-group">
+            <label for="status-filter" class="filter-label">Durum:</label>
+            <select id="status-filter" class="filter-select">
+              <option value="">Tüm Durumlar</option>
+              <option value="pending">Beklemede</option>
+              <option value="processing">İşleniyor</option>
+              <option value="shipped">Kargoda</option>
+              <option value="delivered">Teslim Edildi</option>
+              <option value="cancelled">İptal Edildi</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="date-filter" class="filter-label">Tarih:</label>
+            <select id="date-filter" class="filter-select">
+              <option value="">Tüm Tarihler</option>
+              <option value="today">Bugün</option>
+              <option value="week">Bu Hafta</option>
+              <option value="month">Bu Ay</option>
+              <option value="year">Bu Yıl</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="amount-filter" class="filter-label">Tutar:</label>
+            <select id="amount-filter" class="filter-select">
+              <option value="">Tüm Tutarlar</option>
+              <option value="0-100">0 - 100 ₺</option>
+              <option value="100-500">100 - 500 ₺</option>
+              <option value="500-1000">500 - 1000 ₺</option>
+              <option value="1000+">1000+ ₺</option>
+            </select>
+          </div>
+        </div>
+        <div class="orders-sort">
+          <label for="sort-select" class="sort-label">Sırala:</label>
+          <select id="sort-select" class="sort-select">
+            <option value="newest">En Yeni</option>
+            <option value="oldest">En Eski</option>
+            <option value="amount-high">Tutar (Yüksek → Düşük)</option>
+            <option value="amount-low">Tutar (Düşük → Yüksek)</option>
+            <option value="status">Duruma Göre</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Orders Grid -->
+      <div class="orders-grid" id="orders-grid">
+        {% for order in orders %}
+        <div class="order-card" data-order-id="{{ order.id }}" data-status="{{ order.status }}" data-date="{{ order.created_at|date:'Y-m-d' }}" data-amount="{{ order.total_amount }}">
+          <!-- Order Header -->
+          <div class="order-card-header">
+            <div class="order-info">
+              <div class="order-id">#{{ order.id }}</div>
+              <div class="order-date">{{ order.created_at|date:"d.m.Y H:i" }}</div>
+            </div>
+            <div class="order-status order-status-{{ order.status }}">
+              {% if order.status == 'pending' %}
+                <span class="status-badge status-pending">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71V3.5z"/>
+                    <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0z"/>
+                  </svg>
+                  Beklemede
+                </span>
+              {% elif order.status == 'processing' %}
+                <span class="status-badge status-processing">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71V3.5z"/>
+                    <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0z"/>
+                  </svg>
+                  İşleniyor
+                </span>
+              {% elif order.status == 'shipped' %}
+                <span class="status-badge status-shipped">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M0 1.5A.5.5 0 0 1 .5 1H2l1 2h11a.5.5 0 0 1 .49.598l-1.5 7A.5.5 0 0 1 12 11H4a.5.5 0 0 1-.49-.402L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM4 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm8 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/>
+                  </svg>
+                  Kargoda
+                </span>
+              {% elif order.status == 'delivered' %}
+                <span class="status-badge status-delivered">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.97a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
+                  </svg>
+                  Teslim Edildi
+                </span>
+              {% elif order.status == 'cancelled' %}
+                <span class="status-badge status-cancelled">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0l.35-3.507A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+                  </svg>
+                  İptal Edildi
+                </span>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Order Items -->
+          <div class="order-items">
+            {% for item in order.items.all|slice:":3" %}
+            <div class="order-item">
+              <div class="item-image">
+                {% if item.product.image %}
+                  <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" loading="lazy">
+                {% else %}
+                  <div class="no-image">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                      <path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/>
+                      <path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2h-12zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1h12z"/>
+                    </svg>
+                  </div>
+                {% endif %}
+              </div>
+              <div class="item-info">
+                <h4 class="item-name">{{ item.product.name }}</h4>
+                <p class="item-category">{{ item.product.category.name }}</p>
+                <div class="item-details">
+                  <span class="item-quantity">{{ item.quantity }} adet</span>
+                  <span class="item-price">{{ item.price }} ₺</span>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+            {% if order.items.count > 3 %}
+            <div class="order-item-more">
+              <p>+{{ order.items.count|add:"-3" }} ürün daha</p>
+            </div>
+            {% endif %}
+          </div>
+
+          <!-- Order Summary -->
+          <div class="order-summary">
+            <div class="order-total">
+              <span class="total-label">Toplam Tutar:</span>
+              <span class="total-amount">{{ order.total_amount }} ₺</span>
+            </div>
+            <div class="order-payment">
+              <span class="payment-method">
+                {% if order.payment_method == 'cod' %}
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10zm0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"/>
+                  </svg>
+                  Kapıda Ödeme
+                {% else %}
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V4zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1H2zm13 2.383-4.708 2.825L15 11.105V5.383zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741zM1 11.105l4.708-2.897L1 5.383v5.722z"/>
+                  </svg>
+                  Kredi Kartı
+                {% endif %}
+              </span>
+              {% if order.is_paid %}
+                <span class="payment-status paid">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.97a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
+                  </svg>
+                  Ödendi
+                </span>
+              {% else %}
+                <span class="payment-status unpaid">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0l.35-3.507A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+                  </svg>
+                  Ödenmedi
+                </span>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Order Actions -->
+          <div class="order-actions">
+            <a href="{% url 'orders:my_order_detail' order.id %}" class="btn btn-primary">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8zM1.173 8a13.133 13.133 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.133 13.133 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5c-2.12 0-3.879-1.168-5.168-2.457A13.134 13.134 0 0 1 1.172 8z"/>
+                <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0z"/>
+              </svg>
+              Detayları Görüntüle
+            </a>
+            {% if order.status == 'delivered' %}
+            <button class="btn btn-success" onclick="reorder({{ order.id }})">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M0 1.5A.5.5 0 0 1 .5 1H2l1 2h11a.5.5 0 0 1 .49.598l-1.5 7A.5.5 0 0 1 12 11H4a.5.5 0 0 1-.49-.402L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM4 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm8 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/>
+              </svg>
+              Tekrar Sipariş Ver
+            </button>
+            {% endif %}
+            {% if order.status == 'pending' %}
+            <button class="btn btn-danger" onclick="cancelOrder({{ order.id }})">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>
+                <path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>
+              </svg>
+              İptal Et
+            </button>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- No Results Message -->
+      <div class="no-results" id="no-results" style="display: none;">
+        <div class="no-results-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+            <path d="M5.255 5.786a.237.237 0 0 0 .241.247h.825c.138 0 .248-.113.266-.25.09-.656.54-1.134 1.342-1.134.686 0 1.314.343 1.314 1.168 0 .635-.374.927-.965 1.371-.673.489-1.206 1.06-1.168 1.987l.003.217a.25.25 0 0 0 .25.246h.811a.25.25 0 0 0 .25-.25v-.105c0-.718.273-.927 1.01-1.486.609-.436.926-.994.926-1.757 0-1.134-1.025-2.01-2.67-2.01-1.378 0-2.33.875-2.33 2.01 0 .319.1.587.255.787z"/>
+            <path d="M7.001 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0z"/>
+          </svg>
+        </div>
+        <h3>Filtre kriterlerinize uygun sipariş bulunamadı</h3>
+        <p>Farklı filtreler deneyerek arama yapabilirsiniz</p>
+        <button class="btn btn-primary" id="clear-filters">Filtreleri Temizle</button>
+      </div>
+    {% else %}
+      <!-- Empty State -->
+      <div class="empty-orders">
+        <div class="empty-orders-content">
+          <div class="empty-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" fill="currentColor" viewBox="0 0 16 16">
+              <path d="M0 1.5A.5.5 0 0 1 .5 1H2l1 2h11a.5.5 0 0 1 .49.598l-1.5 7A.5.5 0 0 1 12 11H4a.5.5 0 0 1-.49-.402L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM4 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm8 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/>
+            </svg>
+          </div>
+          <h2>Henüz siparişiniz yok</h2>
+          <p>İlk siparişinizi vererek alışverişe başlayın</p>
+          <div class="empty-actions">
+            <a href="{% url 'products:list' %}" class="btn btn-primary">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/>
+                <path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2h-12zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1h12z"/>
+              </svg>
+              Alışverişe Başla
+            </a>
+            <a href="{% url 'homepage' %}" class="btn btn-outline">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4.5a.5.5 0 0 0 .5-.5v-4h2v4a.5.5 0 0 0 .5.5H14a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.354 1.146zM2.5 14V7.707l5.5-5.5 5.5 5.5V14H10v-4a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5v4H2.5z"/>
+              </svg>
+              Ana Sayfa
+            </a>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div id="cancel-order-modal" class="modal" style="display: none;">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Siparişi İptal Et</h3>
+      <button class="modal-close" onclick="closeModal('cancel-order-modal')">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+          <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8 2.146 2.854Z"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p>Bu siparişi iptal etmek istediğinizden emin misiniz? Bu işlem geri alınamaz.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('cancel-order-modal')">İptal</button>
+      <button class="btn btn-danger" id="confirm-cancel-order">Siparişi İptal Et</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/orders.js' %}"></script>
+{% endblock %}

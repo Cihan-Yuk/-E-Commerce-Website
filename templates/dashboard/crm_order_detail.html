@@ -1,0 +1,48 @@
+{% extends 'dashboard/crm_base.html' %}
+{% block crm_content %}
+<div class="order-header">
+  <h2>Sipariş #{{ order.id }}</h2>
+  <a class="btn" href="{% url 'dashboard:crm_orders' %}">← Geri Dön</a>
+</div>
+
+<div class="order-info">
+  <div class="info-grid">
+    <div class="info-item">
+      <label>Kullanıcı:</label>
+      <span>{{ order.user.username }}</span>
+    </div>
+    <div class="info-item">
+      <label>E-posta:</label>
+      <span>{{ order.user.email }}</span>
+    </div>
+    <div class="info-item">
+      <label>Tarih:</label>
+      <span>{{ order.created_at|date:'d.m.Y H:i' }}</span>
+    </div>
+    <div class="info-item">
+      <label>Durum:</label>
+      <span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+    </div>
+    <div class="info-item">
+      <label>Toplam Tutar:</label>
+      <span class="total-amount">{{ order.total_amount }} ₺</span>
+    </div>
+  </div>
+</div>
+
+<h3>Sipariş Kalemleri</h3>
+<div class="table">
+  <div class="thead"><div>Ürün</div><div>Adet</div><div>Birim Fiyat</div><div>Toplam</div></div>
+  {% for i in order.items.all %}
+  <div class="trow">
+    <div>{{ i.product.name }}</div>
+    <div>{{ i.quantity }}</div>
+    <div>{{ i.price }} ₺</div>
+    <div>{{ i.total_price }} ₺</div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+
+
+

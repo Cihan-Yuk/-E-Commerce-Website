@@ -1,0 +1,357 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Güvenli Ödeme - SanalMarket</title>
+    <link rel="stylesheet" href="{% static 'css/checkout.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="checkout-page">
+        <!-- Security Header -->
+        <div class="security-header">
+            <div class="container">
+                <div class="security-content">
+                    <div class="security-badge">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>SSL Güvenli Bağlantı</span>
+                    </div>
+                    <div class="security-info">
+                        <div class="security-item">
+                            <i class="fas fa-lock"></i>
+                            <span>256-bit Şifreleme</span>
+                        </div>
+                        <div class="security-item">
+                            <i class="fas fa-credit-card"></i>
+                            <span>Güvenli Ödeme</span>
+                        </div>
+                        <div class="security-item">
+                            <i class="fas fa-user-shield"></i>
+                            <span>Kişisel Veri Koruması</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="checkout-layout">
+                <!-- Left Side - Order Details -->
+                <div class="checkout-main">
+                    <!-- Progress Steps -->
+                    <div class="checkout-progress">
+                        <div class="progress-step active">
+                            <div class="step-number">1</div>
+                            <div class="step-label">Sipariş Detayları</div>
+                        </div>
+                        <div class="progress-line"></div>
+                        <div class="progress-step active">
+                            <div class="step-number">2</div>
+                            <div class="step-label">Ödeme Bilgileri</div>
+                        </div>
+                        <div class="progress-line"></div>
+                        <div class="progress-step">
+                            <div class="step-number">3</div>
+                            <div class="step-label">Onay</div>
+                        </div>
+                    </div>
+
+                    <!-- Order Items -->
+                    <div class="order-section">
+                        <h2 class="section-title">
+                            <i class="fas fa-shopping-bag"></i>
+                            Sipariş Detayları
+                        </h2>
+                        <div class="order-items">
+                            {% for item in cart_items %}
+                            <div class="order-item">
+                                <div class="item-image">
+                                    {% if item.product.image %}
+                                        <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+                                    {% else %}
+                                        <div class="no-image">
+                                            <i class="fas fa-image"></i>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="item-details">
+                                    <h3 class="item-name">{{ item.product.name }}</h3>
+                                    <p class="item-category">{{ item.product.category.name }}</p>
+                                    <div class="item-quantity">
+                                        <span>Adet: {{ item.quantity }}</span>
+                                    </div>
+                                </div>
+                                <div class="item-price">
+                                    <span class="unit-price">{{ item.product.price|floatformat:2 }} ₺</span>
+                                    <span class="total-price">{{ item.total_price|floatformat:2 }} ₺</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Delivery Address -->
+                    <div class="order-section">
+                        <h2 class="section-title">
+                            <i class="fas fa-map-marker-alt"></i>
+                            Teslimat Adresi
+                        </h2>
+                        <div class="address-section">
+                            {% if addresses %}
+                                <div class="address-options">
+                                    {% for address in addresses %}
+                                    <div class="address-option">
+                                        <input type="radio" name="address" value="{{ address.id }}" id="address_{{ address.id }}" {% if forloop.first %}checked{% endif %}>
+                                        <label for="address_{{ address.id }}" class="address-card">
+                                            <div class="address-header">
+                                                <h4>{{ address.title }}</h4>
+                                                <span class="address-type">{{ address.get_type_display }}</span>
+                                            </div>
+                                            <div class="address-details">
+                                                <p>{{ address.full_address }}</p>
+                                                <p>{{ address.city }}, {{ address.district }}</p>
+                                                <p>{{ address.postal_code }}</p>
+                                            </div>
+                                            <div class="address-contact">
+                                                <span><i class="fas fa-user"></i> {{ address.full_name }}</span>
+                                                <span><i class="fas fa-phone"></i> {{ address.phone }}</span>
+                                            </div>
+                                        </label>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <div class="no-address">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <h3>Henüz adres eklenmemiş</h3>
+                                    <p>Ödeme yapabilmek için önce bir teslimat adresi eklemeniz gerekiyor.</p>
+                                    <a href="{% url 'users:addresses' %}" class="btn-add-address">
+                                        <i class="fas fa-plus"></i>
+                                        Adres Ekle
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Payment Method -->
+                    <div class="order-section">
+                        <h2 class="section-title">
+                            <i class="fas fa-credit-card"></i>
+                            Ödeme Yöntemi
+                        </h2>
+                        <div class="payment-methods">
+                            <div class="payment-option">
+                                <input type="radio" name="payment_method" value="credit_card" id="credit_card" checked>
+                                <label for="credit_card" class="payment-card">
+                                    <div class="payment-icon">
+                                        <i class="fas fa-credit-card"></i>
+                                    </div>
+                                    <div class="payment-info">
+                                        <h4>Kredi Kartı</h4>
+                                        <p>Visa, Mastercard, American Express</p>
+                                    </div>
+                                    <div class="payment-badges">
+                                        <img src="https://via.placeholder.com/40x25/1a1f71/ffffff?text=VISA" alt="Visa">
+                                        <img src="https://via.placeholder.com/40x25/eb001b/ffffff?text=MC" alt="Mastercard">
+                                        <img src="https://via.placeholder.com/40x25/006fcf/ffffff?text=AE" alt="American Express">
+                                    </div>
+                                </label>
+                            </div>
+                            
+                            <div class="payment-option">
+                                <input type="radio" name="payment_method" value="bank_card" id="bank_card">
+                                <label for="bank_card" class="payment-card">
+                                    <div class="payment-icon">
+                                        <i class="fas fa-university"></i>
+                                    </div>
+                                    <div class="payment-info">
+                                        <h4>Banka Kartı</h4>
+                                        <p>Debit kartlar ile ödeme</p>
+                                    </div>
+                                    <div class="payment-badges">
+                                        <img src="https://via.placeholder.com/40x25/1a1f71/ffffff?text=VISA" alt="Visa">
+                                        <img src="https://via.placeholder.com/40x25/eb001b/ffffff?text=MC" alt="Mastercard">
+                                    </div>
+                                </label>
+                            </div>
+                            
+                            <div class="payment-option">
+                                <input type="radio" name="payment_method" value="mobile_payment" id="mobile_payment">
+                                <label for="mobile_payment" class="payment-card">
+                                    <div class="payment-icon">
+                                        <i class="fas fa-mobile-alt"></i>
+                                    </div>
+                                    <div class="payment-info">
+                                        <h4>Mobil Ödeme</h4>
+                                        <p>Telefon faturası ile ödeme</p>
+                                    </div>
+                                    <div class="payment-badges">
+                                        <img src="https://via.placeholder.com/40x25/00a651/ffffff?text=MP" alt="Mobil Ödeme">
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card Details (if credit card selected) -->
+                    <div class="order-section" id="card-details">
+                        <h2 class="section-title">
+                            <i class="fas fa-credit-card"></i>
+                            Kart Bilgileri
+                        </h2>
+                        <div class="card-form">
+                            <div class="form-row">
+                                <div class="form-group full-width">
+                                    <label for="card_number">Kart Numarası</label>
+                                    <div class="card-input">
+                                        <input type="text" id="card_number" placeholder="1234 5678 9012 3456" maxlength="19">
+                                        <i class="fas fa-credit-card"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="expiry_date">Son Kullanma Tarihi</label>
+                                    <input type="text" id="expiry_date" placeholder="MM/YY" maxlength="5">
+                                </div>
+                                <div class="form-group">
+                                    <label for="cvv">CVV</label>
+                                    <input type="text" id="cvv" placeholder="123" maxlength="3">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group full-width">
+                                    <label for="card_name">Kart Üzerindeki İsim</label>
+                                    <input type="text" id="card_name" placeholder="Ad Soyad">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Side - Order Summary -->
+                <div class="checkout-sidebar">
+                    <div class="order-summary">
+                        <div class="summary-header">
+                            <h3>
+                                <i class="fas fa-receipt"></i>
+                                Sipariş Özeti
+                            </h3>
+                        </div>
+
+                        <div class="summary-details">
+                            <div class="summary-row">
+                                <span>Ara Toplam</span>
+                                <span class="subtotal">{{ cart.subtotal|floatformat:2 }} ₺</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>KDV (%20)</span>
+                                <span class="tax">{{ cart.tax|floatformat:2 }} ₺</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>Kargo</span>
+                                <span class="shipping">
+                                    {% if cart.subtotal >= 500 %}
+                                        <span class="free">Ücretsiz</span>
+                                    {% else %}
+                                        <span class="cost">49.90 ₺</span>
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <div class="summary-divider"></div>
+                            <div class="summary-row total">
+                                <span>Toplam</span>
+                                <span class="total">{{ cart.total|floatformat:2 }} ₺</span>
+                            </div>
+                        </div>
+
+                        <!-- Security Features -->
+                        <div class="security-features">
+                            <div class="security-item">
+                                <i class="fas fa-shield-alt"></i>
+                                <span>256-bit SSL Şifreleme</span>
+                            </div>
+                            <div class="security-item">
+                                <i class="fas fa-lock"></i>
+                                <span>Güvenli Ödeme</span>
+                            </div>
+                            <div class="security-item">
+                                <i class="fas fa-undo"></i>
+                                <span>30 Gün İade Garantisi</span>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="checkout-actions">
+                            <a href="{% url 'cart:view' %}" class="btn-back">
+                                <i class="fas fa-arrow-left"></i>
+                                Sepete Dön
+                            </a>
+                            <button class="btn-pay" onclick="processPayment()">
+                                <i class="fas fa-lock"></i>
+                                <span>Güvenli Ödeme Yap</span>
+                                <div class="payment-badge">
+                                    <i class="fas fa-shield-alt"></i>
+                                </div>
+                            </button>
+                        </div>
+
+                        <!-- Trust Indicators -->
+                        <div class="trust-indicators">
+                            <div class="trust-item">
+                                <i class="fas fa-award"></i>
+                                <span>Güvenilir Alışveriş</span>
+                            </div>
+                            <div class="trust-item">
+                                <i class="fas fa-truck"></i>
+                                <span>Hızlı Teslimat</span>
+                            </div>
+                            <div class="trust-item">
+                                <i class="fas fa-headset"></i>
+                                <span>7/24 Destek</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="loading-content">
+            <div class="loading-spinner">
+                <div class="spinner-ring"></div>
+                <div class="spinner-ring"></div>
+                <div class="spinner-ring"></div>
+            </div>
+            <div class="loading-text">
+                <p>Ödeme İşleniyor...</p>
+                <span>Lütfen bekleyin, işleminiz güvenli bir şekilde gerçekleştiriliyor</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="success-modal" class="success-modal">
+        <div class="modal-overlay">
+            <div class="modal-content">
+                <div class="success-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <h2>Ödeme Başarılı!</h2>
+                <p>Siparişiniz başarıyla alındı. Sipariş numaranız: <strong>#12345</strong></p>
+                <div class="modal-actions">
+                    <button class="btn-primary" onclick="closeSuccessModal()">Tamam</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{% static 'js/checkout.js' %}"></script>
+</body>
+</html>

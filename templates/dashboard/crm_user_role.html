@@ -1,0 +1,41 @@
+{% extends 'dashboard/crm_base.html' %}
+{% block crm_content %}
+<div class="form-header">
+  <h2>{{ user_obj.username }} — Rol Güncelle</h2>
+  <a class="btn" href="{% url 'dashboard:crm_users' %}">← Geri Dön</a>
+</div>
+
+<div class="user-info">
+  <div class="info-grid">
+    <div class="info-item">
+      <label>Kullanıcı Adı:</label>
+      <span>{{ user_obj.username }}</span>
+    </div>
+    <div class="info-item">
+      <label>E-posta:</label>
+      <span>{{ user_obj.email }}</span>
+    </div>
+    <div class="info-item">
+      <label>Mevcut Rol:</label>
+      <span class="role-badge role-{{ user_obj.role }}">{{ user_obj.get_role_display }}</span>
+    </div>
+    <div class="info-item">
+      <label>Kayıt Tarihi:</label>
+      <span>{{ user_obj.date_joined|date:'d.m.Y H:i' }}</span>
+    </div>
+  </div>
+</div>
+
+<form method="post" class="role-form">{% csrf_token %}
+  <div class="form-group">
+    <label>Yeni Rol:</label>
+    {{ form.role }}
+  </div>
+  <div class="form-actions">
+    <button class="btn primary">Rolü Güncelle</button>
+    <a class="btn" href="{% url 'dashboard:crm_users' %}">İptal</a>
+  </div>
+</form>
+{% endblock %}
+
+

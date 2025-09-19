@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="priv-hero">
+  <div class="p-bg"></div>
+  <div class="p-ov"></div>
+  <div class="p-layers">
+    <div class="p-layer pl1" data-depth="0.03"></div>
+    <div class="p-layer pl2" data-depth="0.06"></div>
+    <div class="p-layer pl3" data-depth="0.1"></div>
+  </div>
+  <div class="container p-content">
+    <h1>Gizlilik Politikası</h1>
+    <p>Verilerinizi güvenle işler, şeffaflıkla paylaşırız. Aşağıdaki özet bilgi amaçlıdır.</p>
+  </div>
+</div>
+
+<div class="container privacy-main">
+  <section class="pillars">
+    <div class="pi-grid">
+      <div class="pi-card">
+        <div class="pi-ico">🔐</div>
+        <h3>Güvenlik</h3>
+        <p>Endüstri standartlarında şifreleme ve erişim kontrolü uygularız.</p>
+      </div>
+      <div class="pi-card">
+        <div class="pi-ico">🧭</div>
+        <h3>Şeffaflık</h3>
+        <p>Hangi verileri neden işlediğimizi açıkça belirtiriz.</p>
+      </div>
+      <div class="pi-card">
+        <div class="pi-ico">⚖️</div>
+        <h3>Uyumluluk</h3>
+        <p>KVKK ve ilgili mevzuata uygun süreçler işletiriz.</p>
+      </div>
+      <div class="pi-card">
+        <div class="pi-ico">🧹</div>
+        <h3>Veri Minimizasyonu</h3>
+        <p>Gerektiği kadar veri toplar, gerektiği kadar saklarız.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="collect">
+    <h2>Topladığımız Veriler (Örnek)</h2>
+    <div class="c-grid">
+      <div class="c-card">
+        <h4>Hesap Bilgileri</h4>
+        <p>Ad, soyad, e‑posta, telefon, adres.</p>
+      </div>
+      <div class="c-card">
+        <h4>Sipariş Verileri</h4>
+        <p>Sipariş geçmişi, faturalama ve teslimat bilgileri.</p>
+      </div>
+      <div class="c-card">
+        <h4>Teknik Veriler</h4>
+        <p>IP, cihaz/ tarayıcı bilgisi, çerez tanımlayıcıları.</p>
+      </div>
+      <div class="c-card">
+        <h4>İletişim Kayıtları</h4>
+        <p>Destek talepleri, anket ve kampanya katılımları.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="usage">
+    <h2>Veri Kullanım Amaçları</h2>
+    <ul class="u-list">
+      <li>Siparişlerinizi işlemek ve teslim etmek</li>
+      <li>Hesap yönetimi ve müşteri desteği sunmak</li>
+      <li>Dolandırıcılık ve kötüye kullanımı önlemek</li>
+      <li>Hizmetlerimizi iyileştirmek ve kişiselleştirmek</li>
+      <li>Yasal yükümlülükleri yerine getirmek</li>
+    </ul>
+  </section>
+
+  <section class="cookies">
+    <h2>Çerezler</h2>
+    <p>Web sitemizde deneyimi iyileştirmek, güvenliği artırmak ve istatistik oluşturmak için çerezler kullanılır. Tarayıcı ayarlarınızdan çerez tercihlerinizi yönetebilirsiniz.</p>
+  </section>
+
+  <section class="rights">
+    <h2>Haklarınız</h2>
+    <div class="r-grid">
+      <div class="r-card">
+        <h4>Erişim ve Düzeltme</h4>
+        <p>Hakkınızdaki verilere erişme ve hataları düzeltme hakkınız vardır.</p>
+      </div>
+      <div class="r-card">
+        <h4>Silme ve Taşıma</h4>
+        <p>Mevzuatın izin verdiği ölçüde verilerin silinmesini veya aktarılmasını isteyebilirsiniz.</p>
+      </div>
+      <div class="r-card">
+        <h4>İtiraz ve Kısıtlama</h4>
+        <p>Belirli işlemlere itiraz edebilir veya işlemeyi kısıtlamamızı talep edebilirsiniz.</p>
+      </div>
+      <div class="r-card">
+        <h4>Açık Rıza</h4>
+        <p>Veri işleme rızanızı dilediğiniz zaman geri çekebilirsiniz.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact">
+    <div class="ct-card">
+      <h2>İletişim</h2>
+      <p class="muted">Gizlilik talepleri için örnek form alanı. Gerçek işlemler için hesap sayfanızı kullanın.</p>
+      <form onsubmit="event.preventDefault(); this.reset(); const n=this.querySelector('.ct-ok'); n.style.display='block'; setTimeout(()=>n.style.display='none',2000);">
+        <div class="g2">
+          <div class="fg"><label>Ad Soyad</label><input type="text" required></div>
+          <div class="fg"><label>E‑posta</label><input type="email" required></div>
+        </div>
+        <div class="fg"><label>Konu</label><input type="text" placeholder="KVKK Talebi / Erişim / Silme ..." required></div>
+        <div class="fg"><label>Mesaj</label><textarea rows="5" required></textarea></div>
+        <div class="f-actions"><button class="btn btn-primary" type="submit">Gönder</button></div>
+        <div class="ct-ok" style="display:none">Talebiniz alındı (örnek).</div>
+      </form>
+    </div>
+  </section>
+</div>
+
+<style>
+.priv-hero{position:relative;padding:72px 0 90px;background:linear-gradient(135deg,var(--brand-accent-3),var(--brand-accent));color:#fff;overflow:hidden}
+.p-bg{position:absolute;inset:0;background-image:radial-gradient(circle at 20% 30%,rgba(255,255,255,.12) 2px,transparent 2px),radial-gradient(circle at 80% 70%,rgba(255,255,255,.12) 2px,transparent 2px);background-size:44px 44px;animation:float 20s ease-in-out infinite}
+.p-ov{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,0))}
+.p-layers .p-layer{position:absolute;inset:0;pointer-events:none}
+.pl1{background:radial-gradient(600px 300px at 25% 75%,rgba(255,255,255,.12),transparent)}
+.pl2{background:radial-gradient(400px 220px at 70% 30%,rgba(255,255,255,.08),transparent)}
+.pl3{background:radial-gradient(500px 260px at 50% 50%,rgba(0,0,0,.18),transparent)}
+.p-content{text-align:center;position:relative;z-index:2}
+.p-content h1{margin:0 0 8px 0;font-size:40px;font-weight:800;letter-spacing:-.5px}
+.p-content p{margin:0;opacity:.95}
+
+.privacy-main{padding:40px 20px}
+.pi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.pi-card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px;text-align:center;transition:transform .2s,box-shadow .2s}
+.pi-card:hover{transform:translateY(-3px);box-shadow:0 15px 30px rgba(0,0,0,.06)}
+.pi-ico{font-size:22px;margin-bottom:6px}
+
+.collect h2,.usage h2,.cookies h2,.rights h2,.contact h2{margin:16px 0 8px 0;color:#111827;text-align:center}
+.c-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.c-card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px}
+
+.u-list{display:grid;gap:6px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px}
+
+.r-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.r-card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px}
+
+.ct-card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px;box-shadow:0 20px 40px rgba(0,0,0,.04);margin-top:16px}
+.muted{color:#6b7280}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fg{display:flex;flex-direction:column;gap:6px}
+.fg label{font-size:12px;color:#6b7280}
+.fg input,.fg textarea{border:1px solid #e5e7eb;border-radius:10px;padding:10px;background:#fff;color:#111827}
+.f-actions{margin-top:8px;display:flex;justify-content:flex-end}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;border-radius:10px;text-decoration:none;font-weight:700;border:none;cursor:pointer;transition:all .2s}
+.btn-primary{background:var(--brand-accent);color:#fff}
+.btn-primary:hover{transform:translateY(-2px);filter:brightness(.95)}
+
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@media (max-width:768px){.p-content h1{font-size:28px}; .g2{grid-template-columns:1fr}}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  const layers=document.querySelectorAll('.priv-hero .p-layer');
+  if(layers.length){document.addEventListener('mousemove',e=>{const cx=window.innerWidth/2,cy=window.innerHeight/2;const dx=(e.clientX-cx)/cx,dy=(e.clientY-cy)/cy;layers.forEach(l=>{const d=parseFloat(l.getAttribute('data-depth')||'0.03');l.style.transform=`translate(${dx*d*30}px, ${dy*d*30}px)`;});});}
+});
+</script>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Adres Sil</h1>
+<p>{{ address.title }} adresini silmek istediğinize emin misiniz?</p>
+<form method="post">{% csrf_token %}
+  <a class="btn btn-secondary" href="{% url 'users:profile' %}">Vazgeç</a>
+  <button class="btn btn-danger">Sil</button>
+</form>
+{% endblock %}
+
+

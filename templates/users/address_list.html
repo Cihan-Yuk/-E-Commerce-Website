@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="address-hero">
+  <div class="address-hero-bg"></div>
+  <div class="address-hero-overlay"></div>
+  <div class="address-hero-layers">
+    <div class="a-layer a1" data-depth="0.03"></div>
+    <div class="a-layer a2" data-depth="0.06"></div>
+    <div class="a-layer a3" data-depth="0.09"></div>
+  </div>
+  <div class="address-hero-content">
+    <h1>Adreslerim</h1>
+    <p>Teslimat ve fatura adreslerinizi kolayca yönetin.</p>
+    <div class="address-hero-actions">
+      <a href="{% url 'users:address_add' %}" class="btn btn-primary">Yeni Adres Ekle</a>
+      <div class="address-hero-search">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/></svg>
+        <input id="address-search" type="search" placeholder="Adres ara (örn. Ev, İş, şehir)">
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  {% if addresses %}
+    <div class="address-grid" id="address-grid">
+      {% for address in addresses %}
+        <div class="address-card {% if address.is_default %}default{% endif %}">
+          <div class="address-card-inner">
+            <div class="address-header">
+              <h3>{{ address.title }}</h3>
+              {% if address.is_default %}
+                <span class="default-badge">Varsayılan</span>
+              {% endif %}
+            </div>
+            
+            <div class="address-content">
+              <p class="address-name">{{ address.full_name }}</p>
+              <p class="address-line1">{{ address.line1 }}</p>
+              {% if address.line2 %}
+                <p class="address-line2">{{ address.line2 }}</p>
+              {% endif %}
+              <p class="address-city">{{ address.city }}{% if address.state %}, {{ address.state }}{% endif %}</p>
+              <p class="address-postcode">{{ address.postcode }}</p>
+              <p class="address-country">{{ address.country }}</p>
+            </div>
+            
+            <div class="address-actions">
+              <a href="{% url 'users:address_edit' address.pk %}" class="btn btn-edit">Düzenle</a>
+              <a href="{% url 'users:address_delete' address.pk %}" class="btn btn-delete">Sil</a>
+              <button type="button" class="btn btn-outline copy-btn" data-copy="#addr-{{ address.id }}">Kopyala</button>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="#d1d5db" viewBox="0 0 16 16">
+          <path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10zm0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"/>
+        </svg>
+      </div>
+      <h2>Henüz adres eklenmemiş</h2>
+      <p>Sipariş verebilmek için en az bir adres eklemeniz gerekiyor.</p>
+      <a href="{% url 'users:address_add' %}" class="btn btn-primary">İlk Adresinizi Ekleyin</a>
+    </div>
+  {% endif %}
+</div>
+
+<style>
+.address-hero { position: relative; padding: 56px 20px 80px; background: #1e293b; overflow: hidden; color: #f8fafc; }
+.address-hero-bg { position: absolute; inset: 0; background-image: radial-gradient(circle at 25% 25%, rgba(248,250,252,0.08) 1px, transparent 1px), radial-gradient(circle at 75% 75%, rgba(248,250,252,0.08) 1px, transparent 1px); background-size: 40px 40px; animation: float 18s ease-in-out infinite; }
+.address-hero-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(248,250,252,.06), rgba(248,250,252,0)); }
+.address-hero-layers .a-layer { position: absolute; inset: 0; pointer-events: none; }
+.address-hero-layers .a1 { background: radial-gradient(500px 260px at 20% 80%, rgba(248,250,252,.10), transparent); mix-blend-mode: normal; }
+.address-hero-layers .a2 { background: radial-gradient(400px 220px at 80% 30%, rgba(248,250,252,.08), transparent); mix-blend-mode: normal; }
+.address-hero-layers .a3 { background: radial-gradient(500px 260px at 50% 50%, rgba(248,250,252,.06), transparent); }
+.address-hero-content { position: relative; z-index: 2; max-width: 1200px; margin: 0 auto; }
+.address-hero-content h1 { margin: 0 0 8px 0; font-size: 36px; font-weight: 800; letter-spacing: -0.5px; color:#f8fafc; }
+.address-hero-content p { margin: 0 0 16px 0; color: #f8fafc; opacity:.85; }
+.address-hero-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.address-hero-search { display: flex; align-items: center; gap: 8px; background: #fff; color: #1e293b; border-radius: 10px; padding: 8px 12px; border:1px solid #e5e7eb; }
+.address-hero-search input { border: none; outline: none; font-size: 14px; min-width: 220px; color:#1e293b; }
+
+.address-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+.address-card-inner { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 18px; transition: transform .3s ease, box-shadow .3s ease; transform-style: preserve-3d; }
+.address-card:hover .address-card-inner { transform: translateY(-6px) rotateX(2deg); box-shadow: 0 30px 60px rgba(0,0,0,0.08); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 16px; border-radius: 10px; text-decoration: none; font-weight: 600; border: none; cursor: pointer; transition: all .2s ease; }
+.btn-primary { background: #fff; color: #1e293b; border:1px solid #e5e7eb; }
+.btn-primary:hover { transform: translateY(-2px); filter: brightness(.95); }
+.btn-outline { background: #ffffff; color: #1e293b; border: 2px solid #e5e7eb; }
+.btn-outline:hover { background: #f9fafb; }
+.btn-edit { background: #e5e7eb; color: #1e293b; }
+.btn-edit:hover { filter: brightness(.96); transform: translateY(-1px); }
+.btn-delete { background: #fee2e2; color: #b91c1c; }
+.btn-delete:hover { filter: brightness(.96); transform: translateY(-1px); }
+
+.address-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.default-badge { background: #e5e7eb; color: #1e293b; border-radius: 9999px; padding: 4px 8px; font-size: 11px; font-weight: 700; }
+.address-content { margin-bottom: 12px; }
+.address-name { font-weight: 700; color: #1e293b; }
+
+.empty-state { background: #ffffff; border-radius: 16px; padding: 48px 20px; text-align: center; border: 1px solid #e5e7eb; }
+
+@keyframes float { 0%{ transform: translateY(0) } 50%{ transform: translateY(-12px) } 100%{ transform: translateY(0) } }
+
+@media (max-width: 768px) {
+  .address-hero-content h1 { font-size: 28px; }
+  .address-hero-search input { min-width: 0; width: 100%; }
+  .address-grid { grid-template-columns: 1fr; }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Parallax
+  const layers = document.querySelectorAll('.address-hero .a-layer');
+  if (layers.length) {
+    document.addEventListener('mousemove', (e) => {
+      const cx = window.innerWidth/2, cy = window.innerHeight/2;
+      const dx = (e.clientX - cx)/cx, dy = (e.clientY - cy)/cy;
+      layers.forEach(l => { const d = parseFloat(l.getAttribute('data-depth')||'0.03'); l.style.transform = `translate(${dx*d*30}px, ${dy*d*30}px)`; });
+    });
+  }
+
+  // Search filter
+  const input = document.getElementById('address-search');
+  const cards = document.querySelectorAll('.address-grid .address-card');
+  if (input) {
+    input.addEventListener('input', function() {
+      const q = this.value.toLowerCase();
+      cards.forEach(card => {
+        const text = card.innerText.toLowerCase();
+        card.style.display = text.includes(q) ? 'block' : 'none';
+      });
+    });
+  }
+});
+</script>
+{% endblock %}

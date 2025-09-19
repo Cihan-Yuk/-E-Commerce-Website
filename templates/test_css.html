@@ -1,0 +1,157 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS Test - Django</title>
+    <link rel="stylesheet" href="{% static 'css/product-cards.css' %}">
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            background: #f6f8fc; 
+            padding: 20px; 
+        }
+        
+        .test-box {
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin: 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .debug-info {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 2px solid #ddd;
+        }
+        
+        .css-status { font-weight: bold; }
+        .css-status.loaded { color: green; }
+        .css-status.not-loaded { color: red; }
+        
+        /* Test için modern product card */
+        .test-product-card {
+            width: 300px;
+            margin: 20px auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>CSS Yükleme Testi - Django</h1>
+    
+    <div class="test-box">
+        Bu kutu CSS ile stillendirildi
+    </div>
+    
+    <!-- Test Product Card -->
+    <div class="product-card-modern test-product-card" data-product-id="1" data-product-name="Test Ürün">
+        <div class="product-image-modern">
+            <div class="no-image-modern">
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="#9CA3AF" viewBox="0 0 16 16">
+                    <path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/>
+                    <path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2h-12zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1h12z"/>
+                </svg>
+            </div>
+            
+            <div class="featured-badge-modern">
+                <span>Öne Çıkan</span>
+            </div>
+        </div>
+        
+        <div class="product-info-modern">
+            <div class="product-category-modern">Test Kategori</div>
+            <h3 class="product-name-modern">Test Ürün - Modern Tasarım</h3>
+            <div class="product-price-modern">₺100.00</div>
+            
+            <div class="product-actions-modern">
+                <a href="#" class="btn-modern btn-view-modern">İncele</a>
+                <button type="button" class="btn-modern btn-cart-modern">Sepete Ekle</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="debug-info">
+        <h3>CSS Durumu:</h3>
+        <p><strong>Inline CSS:</strong> <span class="css-status loaded">✅ Yüklendi</span></p>
+        <p><strong>Product Cards CSS:</strong> <span id="product-cards-status" class="css-status">Kontrol ediliyor...</span></p>
+        <p><strong>CSS Dosya Yolu:</strong> <code>{% static 'css/product-cards.css' %}</code></p>
+        <p><strong>Toplam CSS Sayfası:</strong> <span id="total-sheets">-</span></p>
+        <p><strong>CSS Kuralları:</strong></p>
+        <ul id="css-rules"></ul>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const productCardsStatus = document.getElementById('product-cards-status');
+            const totalSheets = document.getElementById('total-sheets');
+            const cssRules = document.getElementById('css-rules');
+            
+            // CSS sayfalarını kontrol et
+            const styles = document.styleSheets;
+            totalSheets.textContent = styles.length;
+            
+            let productCardsCssFound = false;
+            let productCardRules = [];
+            
+            for (let i = 0; i < styles.length; i++) {
+                try {
+                    const sheet = styles[i];
+                    const rules = sheet.cssRules || sheet.rules;
+                    
+                    if (rules) {
+                        for (let j = 0; j < rules.length; j++) {
+                            const rule = rules[j];
+                            if (rule.selectorText && rule.selectorText.includes('product-card-modern')) {
+                                productCardRules.push(rule.selectorText);
+                            }
+                        }
+                    }
+                    
+                    // product-cards.css dosyasını bul
+                    if (sheet.href && sheet.href.includes('product-cards.css')) {
+                        productCardsCssFound = true;
+                    }
+                } catch (e) {
+                    console.log('CSS sayfası okunamadı:', e);
+                }
+            }
+            
+            // Sonuçları göster
+            if (productCardsCssFound) {
+                productCardsStatus.textContent = '✅ Yüklendi';
+                productCardsStatus.className = 'css-status loaded';
+            } else {
+                productCardsStatus.textContent = '❌ Yüklenmedi';
+                productCardsStatus.className = 'css-status not-loaded';
+            }
+            
+            // CSS kurallarını listele
+            if (productCardRules.length > 0) {
+                productCardRules.forEach(rule => {
+                    const li = document.createElement('li');
+                    li.textContent = rule;
+                    cssRules.appendChild(li);
+                });
+            } else {
+                cssRules.innerHTML = '<li>product-card-modern kuralı bulunamadı</li>';
+            }
+            
+            // Console'a detay bilgi yazdır
+            console.log('CSS Sayfaları:', styles.length);
+            console.log('product-cards.css bulundu:', productCardsCssFound);
+            console.log('Product card kuralları:', productCardRules);
+        });
+    </script>
+</body>
+</html>

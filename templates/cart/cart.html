@@ -1,0 +1,395 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Sepetim - SanalMarket{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/cart.css' %}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+{% csrf_token %}
+<div class="cart-page">
+    <!-- Premium Header Section -->
+    <div class="cart-hero">
+        <div class="hero-background">
+            <div class="hero-pattern"></div>
+            <div class="hero-glow"></div>
+        </div>
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <i class="fas fa-crown"></i>
+                    <span>Premium Alışveriş Deneyimi</span>
+                </div>
+                <h1 class="hero-title">
+                    <span class="title-main">Alışveriş Sepetim</span>
+                    <span class="title-sub">Güvenli ve Hızlı Ödeme</span>
+                </h1>
+                <div class="hero-stats">
+                    {% if cart_items %}
+                        <div class="stat-item">
+                            <i class="fas fa-shopping-bag"></i>
+                            <span class="stat-number">{{ cart.total_items }}</span>
+                            <span class="stat-label">Ürün</span>
+                        </div>
+                        <div class="stat-divider"></div>
+                        <div class="stat-item">
+                            <i class="fas fa-lira-sign"></i>
+                            <span class="stat-number">{{ cart.total|floatformat:2 }}</span>
+                            <span class="stat-label">Toplam</span>
+                        </div>
+                        <div class="stat-divider"></div>
+                        <div class="stat-item">
+                            <i class="fas fa-shipping-fast"></i>
+                            <span class="stat-number">2-3</span>
+                            <span class="stat-label">Gün</span>
+                        </div>
+                    {% else %}
+                        <div class="empty-hero">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span>Sepetinizde henüz ürün bulunmuyor</span>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        {% if cart_items %}
+            <div class="cart-layout">
+                <!-- Main Cart Section -->
+                <div class="cart-main">
+                    <!-- Cart Header with Actions -->
+                    <div class="cart-header">
+                        <div class="header-left">
+                            <h2 class="section-title">
+                                <i class="fas fa-shopping-cart"></i>
+                                Sepet İçeriği
+                                <span class="item-count">({{ cart.total_items }} ürün)</span>
+                            </h2>
+                        </div>
+                        <div class="header-actions">
+                            <button class="btn-save-cart" onclick="saveCart()">
+                                <i class="fas fa-bookmark"></i>
+                                Kaydet
+                            </button>
+                            <button class="btn-clear" onclick="clearCart()">
+                                <i class="fas fa-trash-alt"></i>
+                                Temizle
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Cart Items -->
+                    <div class="cart-items">
+                        {% for item in cart_items %}
+                        <div class="cart-item" data-item-id="{{ item.id }}">
+                            <div class="item-image-container">
+                                <div class="item-image">
+                                    {% if item.product.image %}
+                                        <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+                                    {% else %}
+                                        <div class="no-image">
+                                            <i class="fas fa-image"></i>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="item-badges">
+                                    {% if item.product.stock <= 5 %}
+                                        <span class="badge badge-warning">Son {{ item.product.stock }} adet!</span>
+                                    {% endif %}
+                                    {% if item.product.price < 100 %}
+                                        <span class="badge badge-success">Uygun Fiyat</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="item-details">
+                                <div class="item-header">
+                                    <h3 class="item-name">
+                                        <a href="{% url 'products:detail' item.product.slug %}">{{ item.product.name }}</a>
+                                    </h3>
+                                    <div class="item-actions">
+                                        <button class="btn-wishlist" onclick="addToWishlist({{ item.product.id }})" title="Favorilere Ekle">
+                                            <i class="fas fa-heart"></i>
+                                        </button>
+                                        <button class="btn-remove" onclick="removeItem({{ item.id }})" title="Kaldır">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <p class="item-category">
+                                    <i class="fas fa-tag"></i>
+                                    {{ item.product.category.name }}
+                                </p>
+                                
+                                <div class="item-description">
+                                    {{ item.product.description|truncatewords:15 }}
+                                </div>
+
+                                <div class="item-price-info">
+                                    <div class="price-main">
+                                        <span class="price-label">Birim Fiyat:</span>
+                                        <span class="price">{{ item.product.price|floatformat:2 }} ₺</span>
+                                    </div>
+                                    <div class="price-total">
+                                        <span class="price-label">Toplam:</span>
+                                        <span class="total-price">{{ item.total_price|floatformat:2 }} ₺</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="item-controls">
+                                <div class="quantity-section">
+                                    <label class="quantity-label">Adet:</label>
+                                    <div class="quantity-control">
+                                        <button class="quantity-btn minus" onclick="updateQuantity({{ item.id }}, {{ item.quantity|add:'-1' }})">
+                                            <i class="fas fa-minus"></i>
+                                        </button>
+                                        <input type="number" 
+                                               class="quantity-input" 
+                                               value="{{ item.quantity }}" 
+                                               min="1" 
+                                               max="{{ item.product.stock }}"
+                                               onchange="updateQuantity({{ item.id }}, this.value)">
+                                        <button class="quantity-btn plus" onclick="updateQuantity({{ item.id }}, {{ item.quantity|add:'1' }})">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                    <div class="stock-info">
+                                        <i class="fas fa-box"></i>
+                                        Stok: {{ item.product.stock }} adet
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Cart Footer -->
+                    <div class="cart-footer">
+                        <div class="footer-info">
+                            <div class="info-item">
+                                <i class="fas fa-shield-alt"></i>
+                                <span>Güvenli Ödeme</span>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-truck"></i>
+                                <span>Hızlı Teslimat</span>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-undo"></i>
+                                <span>Kolay İade</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Summary Sidebar -->
+                <div class="cart-sidebar">
+                    <div class="order-summary">
+                        <div class="summary-header">
+                            <h3 class="summary-title">
+                                <i class="fas fa-receipt"></i>
+                                Sipariş Özeti
+                            </h3>
+                            <div class="summary-badge">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Güvenli</span>
+                            </div>
+                        </div>
+
+                        <div class="summary-details">
+                            <div class="summary-row">
+                                <span class="row-label">Ara Toplam</span>
+                                <span class="row-value subtotal">{{ cart.subtotal|floatformat:2 }} ₺</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="row-label">KDV (%20)</span>
+                                <span class="row-value tax">{{ cart.tax|floatformat:2 }} ₺</span>
+                            </div>
+                            <div class="summary-row shipping">
+                                <span class="row-label">
+                                    <i class="fas fa-truck"></i>
+                                    Kargo
+                                </span>
+                                <span class="row-value shipping-cost">
+                                    {% if cart.subtotal >= 500 %}
+                                        <span class="free-shipping">Ücretsiz</span>
+                                    {% else %}
+                                        <span class="shipping-price">49.90 ₺</span>
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <div class="summary-divider"></div>
+                            <div class="summary-row total">
+                                <span class="row-label">Genel Toplam</span>
+                                <span class="row-value total">{{ cart.total|floatformat:2 }} ₺</span>
+                            </div>
+                        </div>
+
+                        <!-- Free Shipping Progress -->
+                        {% if cart.subtotal < 500 %}
+                        <div class="free-shipping-progress">
+                            <div class="progress-header">
+                                <i class="fas fa-gift"></i>
+                                <span>Ücretsiz Kargo İçin</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progress-fill"></div>
+                            </div>
+                            <div class="progress-text" id="progress-text">
+                                <span id="remaining-amount">0</span> ₺ daha alışveriş yapın!
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="free-shipping-achieved">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Ücretsiz kargo kazandınız!</span>
+                        </div>
+                        {% endif %}
+
+                        <!-- Coupon Section -->
+                        <div class="coupon-section">
+                            <div class="coupon-header">
+                                <i class="fas fa-ticket-alt"></i>
+                                <span>Kupon Kodu</span>
+                            </div>
+                            <div class="coupon-input">
+                                <input type="text" placeholder="Kupon kodunuzu girin" id="coupon-code">
+                                <button class="btn-apply-coupon" onclick="applyCoupon()">
+                                    <i class="fas fa-check"></i>
+                                    Uygula
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Payment Methods -->
+                        <div class="payment-methods">
+                            <div class="payment-header">
+                                <i class="fas fa-credit-card"></i>
+                                <span>Ödeme Yöntemleri</span>
+                            </div>
+                            <div class="payment-options">
+                                <div class="payment-option">
+                                    <i class="fas fa-credit-card"></i>
+                                    <span>Kredi Kartı</span>
+                                </div>
+                                <div class="payment-option">
+                                    <i class="fas fa-university"></i>
+                                    <span>Banka Kartı</span>
+                                </div>
+                                <div class="payment-option">
+                                    <i class="fas fa-mobile-alt"></i>
+                                    <span>Mobil Ödeme</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="summary-actions">
+                            <a href="{% url 'products:list' %}" class="btn-continue">
+                                <i class="fas fa-arrow-left"></i>
+                                <span>Alışverişe Devam Et</span>
+                            </a>
+                            <button class="btn-checkout" onclick="proceedToCheckout()">
+                                <i class="fas fa-lock"></i>
+                                <span>Güvenli Ödeme Yap</span>
+                                <div class="checkout-badge">
+                                    <i class="fas fa-shield-alt"></i>
+                                </div>
+                            </button>
+                        </div>
+
+                        <!-- Trust Indicators -->
+                        <div class="trust-indicators">
+                            <div class="trust-item">
+                                <i class="fas fa-award"></i>
+                                <span>SSL Güvenlik</span>
+                            </div>
+                            <div class="trust-item">
+                                <i class="fas fa-clock"></i>
+                                <span>7/24 Destek</span>
+                            </div>
+                            <div class="trust-item">
+                                <i class="fas fa-undo"></i>
+                                <span>30 Gün İade</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <!-- Empty Cart State -->
+            <div class="empty-cart">
+                <div class="empty-content">
+                    <div class="empty-animation">
+                        <div class="empty-icon">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <div class="empty-particles">
+                            <div class="particle"></div>
+                            <div class="particle"></div>
+                            <div class="particle"></div>
+                        </div>
+                    </div>
+                    <h2 class="empty-title">Sepetiniz Boş</h2>
+                    <p class="empty-description">
+                        Henüz sepetinize ürün eklemediniz. Hemen alışverişe başlayın ve 
+                        harika ürünler keşfedin! Özel indirimler ve kampanyalar sizi bekliyor.
+                    </p>
+                    <div class="empty-actions">
+                        <a href="{% url 'products:list' %}" class="btn-start-shopping">
+                            <i class="fas fa-shopping-bag"></i>
+                            <span>Alışverişe Başla</span>
+                        </a>
+                        <a href="{% url 'products:list' %}?category=trending" class="btn-trending">
+                            <i class="fas fa-fire"></i>
+                            <span>Trend Ürünler</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Enhanced Notifications -->
+<div id="cart-notification" class="notification">
+    <div class="notification-content">
+        <div class="notification-icon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="notification-text">
+            <span id="notification-message">İşlem başarılı!</span>
+        </div>
+        <button class="notification-close" onclick="hideNotification()">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+</div>
+
+<!-- Enhanced Loading Overlay -->
+<div id="loading-overlay" class="loading-overlay">
+    <div class="loading-content">
+        <div class="loading-spinner">
+            <div class="spinner-ring"></div>
+            <div class="spinner-ring"></div>
+            <div class="spinner-ring"></div>
+        </div>
+        <div class="loading-text">
+            <p>İşleniyor...</p>
+            <span>Lütfen bekleyin</span>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/cart.js' %}"></script>
+{% endblock %}

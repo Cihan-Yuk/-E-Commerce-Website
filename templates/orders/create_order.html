@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Siparişi Tamamla</h1>
+<form method="post">{% csrf_token %}
+  <div class="mb-3">
+    <label class="form-label">Adres</label>
+    <select class="form-select" name="address" required>
+      {% for a in addresses %}
+        <option value="{{ a.id }}">{{ a.full_name }} - {{ a.title }} ({{ a.city }})</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Ödeme Yöntemi</label>
+    <select class="form-select" name="payment_method">
+      <option value="cod">Kapıda Ödeme</option>
+      <option value="card">Kredi Kartı</option>
+    </select>
+  </div>
+  <button class="btn btn-success">Siparişi Oluştur</button>
+</form>
+{% endblock %}
+
+

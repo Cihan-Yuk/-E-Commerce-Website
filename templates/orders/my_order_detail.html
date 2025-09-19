@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="order-detail-wrapper">
+  <article class="order-detail-card">
+    <header class="order-detail-header">
+      <div>
+        <div class="order-id">Sipariş #{{ order.id }}</div>
+        <div class="order-date">{{ order.created_at|date:'d.m.Y H:i' }}</div>
+      </div>
+      <div class="order-status {{ order.status|default:'pending' }}">{{ order.get_status_display|default:'Beklemede' }}</div>
+    </header>
+    <section class="order-items">
+      {% for item in order.items.all %}
+      <div class="order-item">
+        <div class="item-name">{{ item.product.name }}</div>
+        <div class="item-qty">x{{ item.quantity }}</div>
+        <div class="item-price">₺{{ item.price }}</div>
+      </div>
+      {% endfor %}
+    </section>
+    <footer class="order-detail-footer">
+      <div class="shipping">Adres: {{ order.shipping_address }}</div>
+      <div class="order-total">Toplam: <strong>₺{{ order.total_amount }}</strong></div>
+    </footer>
+  </article>
+  <div class="order-actions">
+    <a class="btn" href="{% url 'orders:my_orders' %}">Tüm siparişlerim</a>
+    <a class="btn primary" href="{% url 'products:list' %}">Alışverişe devam</a>
+  </div>
+</section>
+
+<style>
+.order-detail-wrapper{padding:16px}
+.order-detail-card{background:#fff;border:1px solid #eef2f7;border-radius:16px;padding:16px}
+.order-detail-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.order-id{font-weight:700}
+.order-date{color:#6b7280;font-size:12px}
+.order-status{padding:6px 10px;border-radius:999px;background:#f3f4f6;color:#374151;font-size:12px}
+.order-items{display:flex;flex-direction:column;gap:8px;border-top:1px solid #f3f4f6;border-bottom:1px solid #f3f4f6;padding:12px 0}
+.order-item{display:grid;grid-template-columns:1fr auto auto;gap:10px}
+.order-detail-footer{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;border-radius:12px;padding:10px 14px;text-decoration:none;background:#f3f4f6;color:#374151;border:1px solid #e5e7eb}
+.btn.primary{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none}
+.order-actions{display:flex;gap:8px;margin-top:12px}
+@media(max-width:560px){.order-item{grid-template-columns:1fr auto}}
+</style>
+{% endblock %}
+
+

@@ -1,0 +1,268 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+  <div class="form-header">
+    <h1>{% if address %}Adres Düzenle{% else %}Yeni Adres Ekle{% endif %}</h1>
+    <a href="{% url 'users:addresses' %}" class="btn btn-secondary">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+        <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8z"/>
+      </svg>
+      Geri Dön
+    </a>
+  </div>
+
+  <div class="form-container">
+    <form method="post" class="address-form">
+      {% csrf_token %}
+      
+      <div class="form-group">
+        <label for="{{ form.title.id_for_label }}">Adres Başlığı *</label>
+        {{ form.title }}
+        {% if form.title.errors %}
+          <div class="error-message">{{ form.title.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.full_name.id_for_label }}">Tam Ad Soyad *</label>
+        {{ form.full_name }}
+        {% if form.full_name.errors %}
+          <div class="error-message">{{ form.full_name.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.line1.id_for_label }}">Adres Satırı 1 *</label>
+        {{ form.line1 }}
+        {% if form.line1.errors %}
+          <div class="error-message">{{ form.line1.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.line2.id_for_label }}">Adres Satırı 2</label>
+        {{ form.line2 }}
+        {% if form.line2.errors %}
+          <div class="error-message">{{ form.line2.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="{{ form.city.id_for_label }}">Şehir *</label>
+          {{ form.city }}
+          {% if form.city.errors %}
+            <div class="error-message">{{ form.city.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.state.id_for_label }}">İl/İlçe</label>
+          {{ form.state }}
+          {% if form.state.errors %}
+            <div class="error-message">{{ form.state.errors.0 }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="{{ form.postcode.id_for_label }}">Posta Kodu *</label>
+          {{ form.postcode }}
+          {% if form.postcode.errors %}
+            <div class="error-message">{{ form.postcode.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.country.id_for_label }}">Ülke *</label>
+          {{ form.country }}
+          {% if form.country.errors %}
+            <div class="error-message">{{ form.country.errors.0 }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="form-group checkbox-group">
+        <label class="checkbox-label">
+          {{ form.is_default }}
+          <span class="checkmark"></span>
+          Bu adresi varsayılan adres olarak ayarla
+        </label>
+        {% if form.is_default.errors %}
+          <div class="error-message">{{ form.is_default.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M8 3a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5H6a.5.5 0 0 1 0-1h1.5V3.5A.5.5 0 0 1 8 3zM3.732 4.732a.5.5 0 0 1 .707 0l2 2a.5.5 0 0 1-.707.707L4.5 6.207V8a.5.5 0 0 1-1 0V5.5a.5.5 0 0 1 .232-.768z"/>
+            <path d="M8 13a.5.5 0 0 1-.5-.5v-2a.5.5 0 0 1 .5-.5h1.5a.5.5 0 0 1 0 1H8.5V12.5A.5.5 0 0 1 8 13zM12.268 11.268a.5.5 0 0 1-.707 0l-2-2a.5.5 0 0 1 .707-.707L11.5 9.793V8a.5.5 0 0 1 1 0v2.5a.5.5 0 0 1-.232.768z"/>
+          </svg>
+          {% if address %}Güncelle{% else %}Kaydet{% endif %}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+.container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.form-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.form-header h1 {
+  margin: 0;
+  color: #1f2937;
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.form-container {
+  background: white;
+  border-radius: 12px;
+  padding: 30px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.address-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.form-group label {
+  font-weight: 500;
+  color: #374151;
+  font-size: 14px;
+}
+
+.form-group input,
+.form-group select {
+  padding: 12px 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 14px;
+  transition: border-color 0.2s;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.error-message {
+  color: #dc2626;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.checkbox-group {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  font-weight: 500;
+  color: #374151;
+}
+
+.checkbox-label input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 500;
+  transition: all 0.2s;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.btn-primary {
+  background: #3b82f6;
+  color: white;
+}
+
+.btn-primary:hover {
+  background: #2563eb;
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.btn-secondary:hover {
+  background: #e5e7eb;
+}
+
+@media (max-width: 768px) {
+  .form-header {
+    flex-direction: column;
+    gap: 20px;
+    align-items: stretch;
+  }
+  
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+  
+  .form-actions {
+    justify-content: stretch;
+  }
+  
+  .btn {
+    justify-content: center;
+  }
+}
+</style>
+{% endblock %}
+
+

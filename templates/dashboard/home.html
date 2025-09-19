@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Öne Çıkan Ürünler</h1>
+<div class="row">
+  {% for p in latest_products %}
+  <div class="col-md-3 mb-3">
+    <div class="card h-100">
+      {% if p.image %}<img src="{{ p.image.url }}" class="card-img-top" alt="{{ p.name }}">{% endif %}
+      <div class="card-body">
+        <h5 class="card-title">{{ p.name }}</h5>
+        <p class="card-text">{{ p.price }} ₺</p>
+        <a class="btn btn-primary" href="{% url 'products:detail' p.slug %}">İncele</a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <p>Henüz ürün yok.</p>
+  {% endfor %}
+</div>
+{% endblock %}
+
+

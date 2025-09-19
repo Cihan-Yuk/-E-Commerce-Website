@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% block title %}URL Test Sayfası{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 40px 20px;">
+    <h1 style="text-align: center; margin-bottom: 40px; color: #1e293b;">🔗 URL Test Sayfası</h1>
+    
+    <div style="background: white; border-radius: 12px; padding: 30px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+        <h2 style="margin-bottom: 20px; color: #374151;">URL Durumu Kontrolü</h2>
+        
+        <div style="margin-bottom: 20px;">
+            <p style="color: #6b7280; margin-bottom: 10px;">
+                Bu sayfa tüm URL pattern'lerinin doğru çalışıp çalışmadığını test eder.
+            </p>
+        </div>
+        
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; border: 1px solid #e5e7eb;">
+                <thead>
+                    <tr style="background: #f9fafb;">
+                        <th style="padding: 12px; text-align: left; border: 1px solid #e5e7eb; font-weight: 600;">URL Adı</th>
+                        <th style="padding: 12px; text-align: left; border: 1px solid #e5e7eb; font-weight: 600;">Açıklama</th>
+                        <th style="padding: 12px; text-align: left; border: 1px solid #e5e7eb; font-weight: 600;">URL</th>
+                        <th style="padding: 12px; text-align: center; border: 1px solid #e5e7eb; font-weight: 600;">Durum</th>
+                        <th style="padding: 12px; text-align: left; border: 1px solid #e5e7eb; font-weight: 600;">Hata</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for test in url_tests %}
+                    <tr style="border-bottom: 1px solid #e5e7eb;">
+                        <td style="padding: 12px; border: 1px solid #e5e7eb; font-family: monospace; font-weight: 600;">
+                            {{ test.name }}
+                        </td>
+                        <td style="padding: 12px; border: 1px solid #e5e7eb;">
+                            {{ test.description }}
+                        </td>
+                        <td style="padding: 12px; border: 1px solid #e5e7eb; font-family: monospace;">
+                            {% if test.url %}
+                                <a href="{{ test.url }}" target="_blank" style="color: #3b82f6; text-decoration: none;">
+                                    {{ test.url }}
+                                </a>
+                            {% else %}
+                                <span style="color: #ef4444;">-</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 12px; border: 1px solid #e5e7eb; text-align: center;">
+                            <span style="font-weight: 600;">{{ test.status }}</span>
+                        </td>
+                        <td style="padding: 12px; border: 1px solid #e5e7eb; font-family: monospace; font-size: 12px;">
+                            {% if test.error %}
+                                <span style="color: #ef4444;">{{ test.error }}</span>
+                            {% else %}
+                                <span style="color: #10b981;">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <div style="margin-top: 30px; padding: 20px; background: #f3f4f6; border-radius: 8px;">
+            <h3 style="margin-bottom: 15px; color: #374151;">📋 Test Sonuçları</h3>
+            
+            {% with working_count=url_tests|length %}
+            {% with error_count=url_tests|length %}
+            <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+                <div style="background: #10b981; color: white; padding: 15px 20px; border-radius: 8px; min-width: 150px;">
+                    <div style="font-size: 24px; font-weight: bold;">{{ working_count }}</div>
+                    <div style="font-size: 14px;">Toplam URL</div>
+                </div>
+                
+                {% for test in url_tests %}
+                    {% if '✅' in test.status %}
+                        {% with working_count=working_count|add:"1" %}{% endwith %}
+                    {% endif %}
+                {% endfor %}
+                
+                <div style="background: #10b981; color: white; padding: 15px 20px; border-radius: 8px; min-width: 150px;">
+                    <div style="font-size: 24px; font-weight: bold;">{{ working_count }}</div>
+                    <div style="font-size: 14px;">Çalışan URL</div>
+                </div>
+                
+                {% for test in url_tests %}
+                    {% if '❌' in test.status %}
+                        {% with error_count=error_count|add:"1" %}{% endwith %}
+                    {% endif %}
+                {% endfor %}
+                
+                <div style="background: #ef4444; color: white; padding: 15px 20px; border-radius: 8px; min-width: 150px;">
+                    <div style="font-size: 24px; font-weight: bold;">{{ error_count }}</div>
+                    <div style="font-size: 14px;">Hatalı URL</div>
+                </div>
+            </div>
+            {% endwith %}
+            {% endwith %}
+        </div>
+        
+        <div style="margin-top: 30px; text-align: center;">
+            <a href="{% url 'homepage' %}" style="display: inline-block; background: #3b82f6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: 600; margin: 0 10px;">
+                Ana Sayfaya Dön
+            </a>
+            <a href="{% url 'test_css' %}" style="display: inline-block; background: #10b981; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: 600; margin: 0 10px;">
+                CSS Test Sayfası
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    table {
+        font-size: 14px;
+    }
+    
+    th, td {
+        vertical-align: top;
+    }
+    
+    @media (max-width: 768px) {
+        .container {
+            padding: 20px 10px;
+        }
+        
+        table {
+            font-size: 12px;
+        }
+        
+        th, td {
+            padding: 8px !important;
+        }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,274 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="pd2">
+  <section class="pd2-hero">
+    <div class="pd2-grid">
+      <div class="pd2-gallery">
+        {% if product.image %}
+          <img id="pd2-main" src="{{ product.image.url }}" alt="{{ product.name }}">
+        {% else %}
+          <div class="pd2-placeholder">Görsel yok</div>
+        {% endif %}
+        <div class="pd2-thumbs">
+      {% if product.image %}
+          <button class="pd2-thumb is-active" data-image="{{ product.image.url }}">
+            <img src="{{ product.image.url }}" alt="{{ product.name }} küçük">
+          </button>
+          {% endif %}
+        </div>
+        <div class="pd2-specs">
+          <h3>Teknik Özellikler</h3>
+          <ul>
+            <li><span>Kategori</span><b>{{ product.category.name }}</b></li>
+            <li><span>Fiyat</span><b>₺{{ product.price }}</b></li>
+            <li><span>Stok</span><b>{% if product.stock > 0 %}{{ product.stock }} adet{% else %}Tükendi{% endif %}</b></li>
+            <li><span>Ürün Kodu</span><b>{{ product.id }}</b></li>
+          </ul>
+        </div>
+      </div>
+      <div class="pd2-info">
+        <div class="pd2-badge">{{ product.category.name }}</div>
+        <h1 class="pd2-title">{{ product.name }}</h1>
+        <div class="pd2-price">₺{{ product.price }}</div>
+        <p class="pd2-desc">{{ product.description|default:"Bu ürün için henüz açıklama eklenmemiş." }}</p>
+        <div class="pd2-actions">
+          <div class="pd2-qty">
+            <button type="button" onclick="pd2Qty(-1)" {% if product.stock == 0 %}disabled{% endif %}>-</button>
+            <input id="pd2-quantity" type="number" min="1" max="{{ product.stock }}" value="1" {% if product.stock == 0 %}disabled{% endif %}>
+            <button type="button" onclick="pd2Qty(1)" {% if product.stock == 0 %}disabled{% endif %}>+</button>
+          </div>
+          <button class="pd2-cart" data-product-id="{{ product.id }}" data-product-name="{{ product.name|escapejs }}" {% if product.stock == 0 %}disabled{% endif %}>Sepete Ekle</button>
+          {% if user.is_authenticated %}
+          <button class="pd2-fav" data-product-id="{{ product.id }}" data-product-name="{{ product.name|escapejs }}">Favorilere Ekle</button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pd2-reviews">
+    <h2>Müşteri Yorumları</h2>
+    {% if product.reviews.all %}
+      <div class="pd2-reviews-list">
+        {% for review in product.reviews.all %}
+          {% if review.is_approved %}
+          <article class="pd2-review">
+            <header>
+              <strong>{{ review.user.username }}</strong>
+              <time>{{ review.created_at|date:"d.m.Y" }}</time>
+            </header>
+            <p>{{ review.comment }}</p>
+          </article>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="pd2-empty">Bu ürün için henüz yorum yapılmamış.</p>
+    {% endif %}
+  </section>
+</div>
+
+<form id="csrf-form" style="display:none;">{% csrf_token %}</form>
+
+<style>
+.pd2 { max-width: 1200px; margin: 0 auto; padding: 32px 16px; }
+.pd2-hero { background: #fff; border-radius: 20px; box-shadow: 0 8px 24px rgba(2,6,23,.06); padding: 24px; }
+.pd2-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 32px; }
+.pd2-gallery img#pd2-main { width: 100%; border-radius: 16px; display: block; }
+.pd2-placeholder { height: 420px; display: grid; place-items: center; background: #f3f4f6; color: #6b7280; border-radius: 16px; }
+.pd2-thumbs { display: flex; gap: 10px; margin-top: 10px; }
+.pd2-thumb { width: 72px; height: 72px; border-radius: 12px; padding: 0; border: 2px solid #e5e7eb; background: #fff; cursor: pointer; overflow: hidden; }
+.pd2-thumb.is-active { border-color: var(--brand-dark); }
+.pd2-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pd2-specs { margin-top: 16px; border: 2px solid #f3f4f6; border-radius: 16px; padding: 16px; }
+.pd2-specs h3 { margin: 0 0 12px 0; font-size: 16px; color: #1f2937; }
+.pd2-specs ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.pd2-specs li { display: flex; justify-content: space-between; background: #f9fafb; padding: 10px 12px; border-radius: 10px; }
+.pd2-specs li span { color: #6b7280; }
+
+.pd2-badge { display: inline-block; background: var(--brand-dark); color: #fff; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .02em; }
+.pd2-title { margin: 10px 0 6px 0; font-size: 28px; font-weight: 800; color: #0b1220; }
+.pd2-price { color: var(--brand-dark); font-size: 24px; font-weight: 800; margin-bottom: 12px; }
+.pd2-desc { color: #6b7280; line-height: 1.6; }
+.pd2-actions { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; margin-top: 16px; }
+.pd2-qty { display: inline-flex; border: 2px solid #e5e7eb; border-radius: 10px; overflow: hidden; }
+.pd2-qty button { width: 36px; background: #fff; border: none; color: var(--brand-dark); font-weight: 800; cursor: pointer; }
+.pd2-qty input { width: 64px; text-align: center; border: none; outline: none; font-weight: 700; }
+.pd2-cart { background: var(--brand-dark); color: #fff; border: none; padding: 14px 18px; border-radius: 12px; font-weight: 700; cursor: pointer; }
+.pd2-cart:hover { box-shadow: 0 8px 24px color-mix(in srgb, var(--brand-dark) 35%, transparent); transform: translateY(-1px); }
+.pd2-fav { background: #f3f4f6; color: #ef4444; border: none; padding: 12px 14px; border-radius: 12px; font-weight: 700; }
+
+.pd2-reviews { margin-top: 28px; background: #fff; border-radius: 20px; padding: 24px; box-shadow: 0 8px 24px rgba(2,6,23,.06); }
+.pd2-reviews h2 { margin: 0 0 12px 0; font-size: 18px; color: #111827; }
+.pd2-review { border-left: 4px solid var(--brand-dark); background: #f9fafb; border-radius: 12px; padding: 12px; }
+.pd2-empty { color: #6b7280; }
+
+@media (max-width: 900px) { .pd2-grid { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+function getCookie(name) {
+  const value = `; ${document.cookie}`;
+  const parts = value.split(`; ${name}=`);
+  if (parts.length === 2) return parts.pop().split(';').shift();
+}
+
+function getCsrfToken() {
+  const fromCookie = getCookie('csrftoken');
+  if (fromCookie) return fromCookie;
+  const input = document.querySelector('input[name="csrfmiddlewaretoken"]');
+  return input ? input.value : '';
+}
+
+// Thumbnail click (new)
+document.addEventListener('DOMContentLoaded', function() {
+  const mainImg = document.getElementById('pd2-main');
+  const thumbs = document.querySelectorAll('.pd2-thumb');
+  thumbs.forEach(btn => {
+    btn.addEventListener('click', function() {
+      const imgUrl = this.getAttribute('data-image');
+      if (mainImg && imgUrl) {
+        mainImg.src = imgUrl;
+        thumbs.forEach(b => b.classList.remove('is-active'));
+        this.classList.add('is-active');
+      }
+    });
+  });
+});
+
+function pd2Qty(change) {
+  const input = document.getElementById('pd2-quantity');
+  const maxStock = {{ product.stock }};
+  const newValue = parseInt(input.value || '1') + change;
+  if (newValue >= 1 && newValue <= maxStock) { input.value = newValue; }
+}
+
+function addToCart(productId, productName) {
+  const quantity = parseInt(document.getElementById('pd2-quantity').value);
+  const button = document.querySelector('.pd2-cart');
+  const originalContent = button.innerHTML;
+  
+  button.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0zM4.5 7.5a.5.5 0 0 0 0 1h5.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3a.5.5 0 0 0-.708.708L10.293 7.5H4.5z"/></svg> Ekleniyor...';
+  button.disabled = true;
+
+  const formData = new FormData();
+  formData.append('quantity', quantity.toString());
+
+  fetch(`/cart/add/${productId}/`, {
+    method: 'POST',
+    body: formData,
+    headers: {
+      'X-Requested-With': 'XMLHttpRequest',
+      'X-CSRFToken': getCsrfToken()
+    },
+    credentials: 'same-origin'
+  })
+  .then(res => res.ok ? res.json() : res.json().then(j => Promise.reject(j)))
+  .then(data => {
+    if (data.success) {
+      showNotification(data.message || `${quantity}x ${productName} sepete eklendi`, 'success');
+      updateCartCount(data.cart_count);
+    } else {
+      showNotification(data.message || 'Ürün sepete eklenirken bir hata oluştu.', 'error');
+    }
+  })
+  .catch(err => {
+    console.error(err);
+    showNotification('Ürün sepete eklenirken bir hata oluştu.', 'error');
+  })
+  .finally(() => {
+    button.innerHTML = originalContent;
+    button.disabled = false;
+  });
+}
+
+function showNotification(message, type = 'success') {
+  let notification = document.getElementById('cart-notification');
+  if (!notification) {
+    notification = document.createElement('div');
+    notification.id = 'cart-notification';
+    notification.className = 'cart-notification';
+    notification.style.display = 'none';
+    notification.innerHTML = '<div class="notification-content"><span id="notification-message"></span><button class="notification-close" onclick="this.closest(\'#cart-notification\').style.display=\'none\'">&times;</button></div>';
+    document.body.appendChild(notification);
+  }
+  const messageElement = notification.querySelector('#notification-message');
+  messageElement.textContent = message;
+  notification.style.background = type === 'error' ? '#ef4444' : '#10b981';
+  notification.style.position = 'fixed';
+  notification.style.top = '20px';
+  notification.style.right = '20px';
+  notification.style.zIndex = '1000';
+  notification.style.display = 'block';
+  setTimeout(() => { if (notification) notification.style.display = 'none'; }, 3000);
+}
+
+function updateCartCount(count) {
+  const cartCountElements = document.querySelectorAll('.cart-count');
+  cartCountElements.forEach(el => { el.textContent = count; });
+}
+
+// Favori işlemleri (new selectors)
+document.addEventListener('DOMContentLoaded', function() {
+  const favoriteButton = document.querySelector('.pd2-fav');
+  if (favoriteButton) {
+    favoriteButton.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      
+      const productId = this.getAttribute('data-product-id');
+      const productName = this.getAttribute('data-product-name');
+      
+      if (productId && productName) {
+        toggleFavorite(productId, productName, this);
+      }
+    });
+  }
+  
+  function toggleFavorite(productId, productName, button) {
+    const csrfToken = getCsrfToken();
+    
+    fetch(`/users/favorites/toggle/${productId}/`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': csrfToken,
+      },
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        showNotification(data.message, 'success');
+        if (data.is_favorited) {
+          button.classList.add('active');
+          button.textContent = 'Favorilerden Kaldır';
+        } else {
+          button.classList.remove('active');
+          button.textContent = 'Favorilere Ekle';
+        }
+      } else {
+        showNotification(data.message || 'Bir hata oluştu', 'error');
+      }
+    })
+    .catch(error => {
+      console.error('Error:', error);
+      showNotification('Bir hata oluştu', 'error');
+    });
+  }
+  
+  const addToCartButton = document.querySelector('.pd2-cart');
+  if (addToCartButton) {
+    addToCartButton.addEventListener('click', function() {
+      const productId = this.getAttribute('data-product-id');
+      const productName = this.getAttribute('data-product-name');
+      addToCart(productId, productName);
+    });
+  }
+});
+
+// Basit log
+document.addEventListener('DOMContentLoaded', function() { console.log('PD2 loaded'); });
+</script>
+{% endblock %}
+
+

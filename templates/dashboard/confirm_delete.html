@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>{{ title }}</h2>
+<p>"{{ name }}" kaydını silmek istediğinize emin misiniz?</p>
+<form method="post">{% csrf_token %}
+  <button class="btn danger">Sil</button>
+  <a class="btn" href="javascript:history.back()">Vazgeç</a>
+</form>
+{% endblock %}
+
+
+
+

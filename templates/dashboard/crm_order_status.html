@@ -1,0 +1,41 @@
+{% extends 'dashboard/crm_base.html' %}
+{% block crm_content %}
+<div class="order-header">
+  <h2>Sipariş #{{ order.id }} — Durum Güncelle</h2>
+  <a class="btn" href="{% url 'dashboard:crm_orders' %}">← Geri Dön</a>
+</div>
+
+<div class="order-info">
+  <div class="info-grid">
+    <div class="info-item">
+      <label>Mevcut Durum:</label>
+      <span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+    </div>
+    <div class="info-item">
+      <label>Kullanıcı:</label>
+      <span>{{ order.user.username }}</span>
+    </div>
+    <div class="info-item">
+      <label>Toplam Tutar:</label>
+      <span>{{ order.total_amount }} ₺</span>
+    </div>
+  </div>
+</div>
+
+<form method="post" class="status-form">{% csrf_token %}
+  <div class="form-group">
+    <label>Yeni Durum:</label>
+    <select name="status" class="select">
+      {% for key, label in choices %}
+        <option value="{{ key }}" {% if order.status == key %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="form-actions">
+    <button class="btn primary">Durumu Güncelle</button>
+    <a class="btn" href="{% url 'dashboard:crm_orders' %}">İptal</a>
+  </div>
+</form>
+{% endblock %}
+
+

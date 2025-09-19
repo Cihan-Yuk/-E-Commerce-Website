@@ -1,0 +1,964 @@
+{% extends 'base.html' %}
+{% block content %}
+<!-- Hero Section -->
+<div class="customer-hero">
+  <div class="hero-background">
+    <div class="hero-overlay"></div>
+  </div>
+  
+  <div class="hero-content">
+    <div class="hero-text">
+      <h1 class="hero-title">Hoş Geldiniz!</h1>
+      <p class="hero-subtitle">SanalMarket'te alışveriş deneyiminizi keşfedin</p>
+      
+      <!-- Search Section -->
+      <div class="hero-search">
+        <form method="get" action="{% url 'products:list' %}" class="search-form">
+          <div class="search-container">
+            <div class="search-input-wrapper">
+              <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/>
+              </svg>
+              <input 
+                type="text" 
+                name="search" 
+                placeholder="Ne arıyorsunuz? Ürün, kategori veya marka..." 
+                class="search-input" 
+                value="{{ search_query|default:'' }}"
+              >
+            </div>
+            <button type="submit" class="search-button">
+              <span>Ara</span>
+            </button>
+          </div>
+        </form>
+        
+        <div class="search-suggestions">
+          <span class="suggestion-label">Popüler aramalar:</span>
+          <div class="suggestion-tags">
+            <a href="{% url 'products:list' %}?search=elektronik" class="suggestion-tag">Elektronik</a>
+            <a href="{% url 'products:list' %}?search=giyim" class="suggestion-tag">Giyim</a>
+            <a href="{% url 'products:list' %}?search=ev" class="suggestion-tag">Ev & Yaşam</a>
+            <a href="{% url 'products:list' %}?search=kitap" class="suggestion-tag">Kitap</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Featured Products -->
+<section class="featured-section">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-title">
+        <div class="title-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm.93-9.412-1 4.705c-.07.34.029.533.304.533.194 0 .487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703 0-1.002-.422-.808-1.319l.738-3.468c.064-.297.047-.442-.152-.488a.26.26 0 0 0-.51.016z"/>
+          </svg>
+        </div>
+        <div class="title-content">
+          <h2>Öne Çıkan Ürünler</h2>
+          <p>En popüler ve en çok tercih edilen ürünlerimiz</p>
+        </div>
+      </div>
+      <a href="{% url 'products:list' %}" class="view-all-btn">
+        <span>Tümünü Gör</span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+          <path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8z"/>
+        </svg>
+      </a>
+    </div>
+    
+    <div class="products-grid">
+      {% for product in featured_products %}
+      <div class="product-card-modern featured" data-product-id="{{ product.id }}" data-product-name="{{ product.name|escapejs }}">
+        <!-- Product Image Section -->
+        <div class="product-image-modern">
+          {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-img">
+          {% else %}
+            <div class="no-image-modern">
+              <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="#9CA3AF" viewBox="0 0 16 16">
+                <path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/>
+                <path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2h-12zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1h12z"/>
+              </svg>
+            </div>
+          {% endif %}
+          
+          <!-- Featured Badge -->
+          <div class="featured-badge-modern">
+            <span>Öne Çıkan</span>
+          </div>
+          
+          <!-- Stock Badge -->
+          {% if product.stock <= 5 and product.stock > 0 %}
+            <div class="stock-badge-modern low">
+              <span>Son {{ product.stock }}</span>
+            </div>
+          {% elif product.stock == 0 %}
+            <div class="stock-badge-modern out">
+              <span>Tükendi</span>
+            </div>
+          {% endif %}
+          
+          <!-- Quick Actions Overlay -->
+          <div class="quick-actions-overlay">
+            <div class="action-buttons">
+              <a href="{% url 'products:detail' product.slug %}" class="action-btn-modern view-btn-modern" title="İncele">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                  <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8zM1.173 8a13.133 13.133 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.133 13.133 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5c-2.12 0-3.879-1.168-5.168-2.457A13.134 13.134 0 0 1 1.172 8z"/>
+                  <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0z"/>
+                </svg>
+              </a>
+              <button type="button" class="action-btn-modern cart-btn-modern" title="Sepete Ekle" data-product-id="{{ product.id }}" data-product-name="{{ product.name|escapejs }}" data-add-url="{% url 'cart:add' product.id %}" {% if product.stock == 0 %}disabled{% endif %}>
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                  <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM3.102 4l1.313 7h8.17l1.313-7H3.102zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Product Info Section -->
+        <div class="product-info-modern">
+          <div class="product-category-modern">{{ product.category.name }}</div>
+          <h3 class="product-name-modern">{{ product.name }}</h3>
+          <div class="product-price-modern">₺{{ product.price }}</div>
+          
+          <!-- Action Buttons -->
+          <div class="product-actions-modern">
+            <a href="{% url 'products:detail' product.slug %}" class="btn-modern btn-view-modern">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8zM1.173 8a13.133 13.133 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.133 13.133 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5c-2.12 0-3.879-1.168-5.168-2.457A13.134 13.134 0 0 1 1.172 8z"/>
+                <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0z"/>
+              </svg>
+              İncele
+            </a>
+            <button type="button" class="btn-modern btn-cart-modern" data-product-id="{{ product.id }}" data-product-name="{{ product.name|escapejs }}" data-add-url="{% url 'cart:add' product.id %}" {% if product.stock == 0 %}disabled{% endif %}>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM3.102 4l1.313 7h8.17l1.313-7H3.102zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+              </svg>
+              Sepete Ekle
+            </button>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Category Sections -->
+{% for category_data in categories_with_products %}
+<section class="category-section">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-title">
+        <div class="title-icon category-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M1 2.828c.885-.37 2.154-.769 3.388-.893 1.33-.134 2.458.063 3.112.752v9.746c-.935-.53-2.12-.603-3.213-.493-1.18.12-2.37.461-3.287.811V2.828zm7.5-.141c.654-.689 1.782-.886 3.112-.752 1.234.124 2.503.523 3.388.893v9.923c-.918-.35-2.107-.692-3.287-.81-1.094-.111-2.278-.039-3.213.492V2.687zM8 1.783C7.015.936 5.587.81 4.287.94c-1.514.153-3.042.672-3.994 1.105A.5.5 0 0 0 0 2.5v11a.5.5 0 0 0 .707.455c.882-.4 2.303-.881 3.68-1.02 1.409-.142 2.59.087 3.223.877a.5.5 0 0 0 .78 0c.633-.79 1.814-1.019 3.222-.877 1.378.139 2.8.62 3.681 1.02A.5.5 0 0 0 16 13.5v-11a.5.5 0 0 0-.293-.455c-.952-.433-2.48-.952-3.994-1.105C10.413.809 8.985.936 8 1.783z"/>
+          </svg>
+        </div>
+        <div class="title-content">
+          <h2>{{ category_data.category.name }}</h2>
+          <p>{{ category_data.category.description|default:"Bu kategorideki en iyi ürünler" }}</p>
+        </div>
+      </div>
+      <a href="{% url 'products:list' %}?category={{ category_data.category.slug }}" class="view-all-btn">
+        <span>Tümünü Gör</span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+          <path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8z"/>
+        </svg>
+      </a>
+    </div>
+    
+    <div class="products-grid">
+      {% for product in category_data.products %}
+      <div class="product-card-modern" data-product-id="{{ product.id }}" data-product-name="{{ product.name|escapejs }}">
+        <!-- Product Image Section -->
+        <div class="product-image-modern">
+          {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-img">
+          {% else %}
+            <div class="no-image-modern">
+              <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="#9CA3AF" viewBox="0 0 16 16">
+                <path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/>
+                <path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2h-12zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1h12z"/>
+              </svg>
+            </div>
+          {% endif %}
+          
+          <!-- Stock Badge -->
+          {% if product.stock <= 5 and product.stock > 0 %}
+            <div class="stock-badge-modern low">
+              <span>Son {{ product.stock }}</span>
+            </div>
+          {% elif product.stock == 0 %}
+            <div class="stock-badge-modern out">
+              <span>Tükendi</span>
+            </div>
+          {% endif %}
+          
+          <!-- Quick Actions Overlay -->
+          <div class="quick-actions-overlay">
+            <div class="action-buttons">
+              <a href="{% url 'products:detail' product.slug %}" class="action-btn-modern view-btn-modern" title="İncele">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                  <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8zM1.173 8a13.133 13.133 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.133 13.133 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5c-2.12 0-3.879-1.168-5.168-2.457A13.134 13.134 0 0 1 1.172 8z"/>
+                  <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0z"/>
+                </svg>
+              </a>
+              <button type="button" class="action-btn-modern cart-btn-modern" title="Sepete Ekle" data-product-id="{{ product.id }}" data-product-name="{{ product.name|escapejs }}" {% if product.stock == 0 %}disabled{% endif %}>
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                  <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM3.102 4l1.313 7h8.17l1.313-7H3.102zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Product Info Section -->
+        <div class="product-info-modern">
+          <div class="product-category-modern">{{ product.category.name }}</div>
+          <h3 class="product-name-modern">{{ product.name }}</h3>
+          <div class="product-price-modern">₺{{ product.price }}</div>
+          
+          <!-- Action Buttons -->
+          <div class="product-actions-modern">
+            <a href="{% url 'products:detail' product.slug %}" class="btn-modern btn-view-modern">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8zM1.173 8a13.133 13.133 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.133 13.133 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5c-2.12 0-3.879-1.168-5.168-2.457A13.134 13.134 0 0 1 1.172 8z"/>
+                <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0z"/>
+              </svg>
+              İncele
+            </a>
+            <button type="button" class="btn-modern btn-cart-modern" data-product-id="{{ product.id }}" data-product-name="{{ product.name|escapejs }}" {% if product.stock == 0 %}disabled{% endif %}>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM3.102 4l1.313 7h8.17l1.313-7H3.102zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+              </svg>
+              Sepete Ekle
+            </button>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endfor %}
+
+<!-- Latest Products -->
+<section class="latest-section">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-title">
+        <div class="title-icon new-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M8 3a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5H6a.5.5 0 0 1 0-1h1.5V3.5A.5.5 0 0 1 8 3zM3.732 4.732a.5.5 0 0 1 .707 0l2 2a.5.5 0 0 1-.707.707L4.5 6.207V8a.5.5 0 0 1-1 0V5.5a.5.5 0 0 1 .232-.768z"/>
+            <path d="M8 13a.5.5 0 0 1-.5-.5v-2a.5.5 0 0 1 .5-.5h1.5a.5.5 0 0 1 0 1H8.5V12.5A.5.5 0 0 1 8 13zM12.268 11.268a.5.5 0 0 1-.707 0l-2-2a.5.5 0 0 1 .707-.707L11.5 9.793V8a.5.5 0 0 1 1 0v2.5a.5.5 0 0 1-.232.768z"/>
+          </svg>
+        </div>
+        <div class="title-content">
+          <h2>Yeni Eklenen Ürünler</h2>
+          <p>En son eklenen ürünlerimizi keşfedin</p>
+        </div>
+      </div>
+      <a href="{% url 'products:list' %}" class="view-all-btn">
+        <span>Tümünü Gör</span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+          <path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8z"/>
+        </svg>
+      </a>
+    </div>
+    
+    <div class="products-grid">
+      {% for product in latest_products %}
+      <div class="product-card new">
+        <div class="product-image">
+          {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+          {% else %}
+            <div class="no-image">
+              <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/>
+                <path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2h-12zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1h12z"/>
+              </svg>
+            </div>
+          {% endif %}
+          
+          <div class="product-badges">
+            <span class="badge new-badge">YENİ</span>
+            {% if product.stock <= 5 and product.stock > 0 %}
+              <span class="badge stock-badge low">Son {{ product.stock }}</span>
+            {% elif product.stock == 0 %}
+              <span class="badge stock-badge out">Tükendi</span>
+            {% endif %}
+          </div>
+          
+          <div class="product-actions">
+            <a href="{% url 'products:detail' product.slug %}" class="action-btn view-btn" title="İncele">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8zM1.173 8a13.133 13.133 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.133 13.133 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5c-2.12 0-3.879-1.168-5.168-2.457A13.134 13.134 0 0 1 1.172 8z"/>
+                <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0z"/>
+              </svg>
+            </a>
+            <button type="button" class="action-btn cart-btn" title="Sepete Ekle" data-product-id="{{ product.id }}" data-product-name="{{ product.name|escapejs }}" {% if product.stock == 0 %}disabled{% endif %}>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM3.102 4l1.313 7h8.17l1.313-7H3.102zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+              </svg>
+              <span class="btn-text">Sepete Ekle</span>
+            </button>
+          </div>
+        </div>
+        
+        <div class="product-info">
+          <div class="product-category">{{ product.category.name }}</div>
+          <h3 class="product-name">{{ product.name }}</h3>
+          <div class="product-price">₺{{ product.price }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Cart Notification -->
+<div id="cart-notification" class="cart-notification" style="display: none;">
+  <div class="notification-content">
+    <span id="notification-message"></span>
+    <button onclick="hideNotification()" class="notification-close">&times;</button>
+  </div>
+</div>
+
+<!-- Hidden CSRF to ensure cookie & token exist -->
+<form id="csrf-form" style="display:none;">{% csrf_token %}</form>
+
+<!-- Modern CSS Styles -->
+<style>
+/* Hero Section */
+.customer-hero {
+  position: relative;
+  min-height: 60vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  overflow: hidden;
+}
+
+.hero-background {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="white" opacity="0.1"/><circle cx="75" cy="75" r="1" fill="white" opacity="0.1"/><circle cx="50" cy="10" r="0.5" fill="white" opacity="0.1"/><circle cx="10" cy="60" r="0.5" fill="white" opacity="0.1"/><circle cx="90" cy="40" r="0.5" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+  opacity: 0.3;
+}
+
+.hero-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  max-width: 800px;
+  padding: 0 20px;
+}
+
+.hero-title {
+  font-size: 3.5rem;
+  font-weight: 700;
+  color: white;
+  margin: 0 0 16px 0;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.hero-subtitle {
+  font-size: 1.25rem;
+  color: rgba(255, 255, 255, 0.9);
+  margin: 0 0 40px 0;
+  font-weight: 400;
+}
+
+/* Search Section */
+.hero-search {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.search-container {
+  display: flex;
+  background: white;
+  border-radius: 50px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.search-input-wrapper {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+}
+
+.search-icon {
+  color: #6b7280;
+  margin-right: 12px;
+}
+
+.search-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 16px;
+  padding: 16px 0;
+  background: transparent;
+}
+
+.search-button {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  padding: 16px 32px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.search-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.search-suggestions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.suggestion-label {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 14px;
+}
+
+.suggestion-tags {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.suggestion-tag {
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  padding: 6px 12px;
+  border-radius: 20px;
+  text-decoration: none;
+  font-size: 14px;
+  transition: all 0.2s;
+  backdrop-filter: blur(10px);
+}
+
+.suggestion-tag:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: translateY(-1px);
+}
+
+/* Container */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* Section Headers */
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 40px;
+  padding: 40px 0 20px 0;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.title-icon {
+  width: 48px;
+  height: 48px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
+
+.title-content h2 {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #1f2937;
+  margin: 0 0 4px 0;
+}
+
+.title-content p {
+  color: #6b7280;
+  margin: 0;
+  font-size: 16px;
+}
+
+.view-all-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  background: #f3f4f6;
+  color: #374151;
+  text-decoration: none;
+  border-radius: 12px;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.view-all-btn:hover {
+  background: #e5e7eb;
+  transform: translateY(-1px);
+}
+
+/* Products Grid */
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;
+  margin-bottom: 60px;
+}
+
+/* Product Cards */
+.product-card {
+  background: white;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s;
+  position: relative;
+}
+
+.product-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+}
+
+.product-card.featured {
+  border: 2px solid #667eea;
+}
+
+.product-card.new {
+  border: 2px solid #10b981;
+}
+
+.product-image {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+}
+
+.product-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s;
+}
+
+.product-card:hover .product-image img {
+  transform: scale(1.05);
+}
+
+.no-image {
+  width: 100%;
+  height: 100%;
+  background: #f3f4f6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9ca3af;
+}
+
+/* Product Badges */
+.product-badges {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.badge {
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.featured-badge {
+  background: #667eea;
+  color: white;
+}
+
+.new-badge {
+  background: #10b981;
+  color: white;
+}
+
+.stock-badge.low {
+  background: #f59e0b;
+  color: white;
+}
+
+.stock-badge.out {
+  background: #ef4444;
+  color: white;
+}
+
+/* Product Actions */
+.product-actions {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  opacity: 1;
+  transform: translateX(0);
+  transition: all 0.3s;
+  z-index: 10;
+}
+
+.product-card:hover .product-actions {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.action-btn {
+  border-radius: 20px;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: white;
+  color: #374151;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  gap: 6px;
+  padding: 8px 12px;
+  min-width: 36px;
+  height: 36px;
+}
+
+.cart-btn {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  font-weight: 500;
+  font-size: 12px;
+  min-width: auto;
+  width: auto;
+  padding: 8px 16px;
+}
+
+.cart-btn .btn-text {
+  display: none;
+}
+
+.cart-btn:hover .btn-text {
+  display: inline;
+}
+
+.cart-btn:hover {
+  min-width: 120px;
+  width: auto;
+}
+
+.action-btn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Product Info */
+.product-info {
+  padding: 20px;
+}
+
+.product-category {
+  color: #6b7280;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.product-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1f2937;
+  margin: 0 0 12px 0;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.product-price {
+  font-size: 18px;
+  font-weight: 700;
+  color: #667eea;
+}
+
+/* Sections */
+.featured-section,
+.category-section,
+.latest-section {
+  padding: 40px 0;
+}
+
+.category-section {
+  background: #f9fafb;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .hero-title {
+    font-size: 2.5rem;
+  }
+  
+  .hero-subtitle {
+    font-size: 1.1rem;
+  }
+  
+  .search-container {
+    flex-direction: column;
+    border-radius: 16px;
+  }
+  
+  .search-button {
+    border-radius: 0 0 16px 16px;
+  }
+  
+  .section-header {
+    flex-direction: column;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  
+  .products-grid {
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 16px;
+  }
+  
+  .suggestion-tags {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-title {
+    font-size: 2rem;
+  }
+  
+  .products-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .title-icon {
+    width: 40px;
+    height: 40px;
+  }
+  
+  .title-content h2 {
+    font-size: 1.5rem;
+  }
+}
+
+/* Cart Notification */
+.cart-notification {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: #10b981;
+  color: white;
+  padding: 16px 20px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  max-width: 300px;
+  animation: slideIn 0.3s ease-out;
+}
+
+.notification-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.notification-close {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 20px;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+</style>
+
+<script>
+function getCookie(name) {
+  const value = `; ${document.cookie}`;
+  const parts = value.split(`; ${name}=`);
+  if (parts.length === 2) return parts.pop().split(';').shift();
+}
+
+function getCsrfToken() {
+  const fromCookie = getCookie('csrftoken');
+  if (fromCookie) return fromCookie;
+  const input = document.querySelector('input[name="csrfmiddlewaretoken"]');
+  return input ? input.value : '';
+}
+
+function addToCart(productId, productName, addUrl) {
+  console.log('addToCart çağrıldı:', productId, productName);
+  
+  // Buton durumunu güncelle - data attribute'ları ile butonu bul
+  const button = document.querySelector(`[data-product-id="${productId}"]`);
+  if (!button) {
+    console.error('Buton bulunamadı:', productId);
+    return;
+  }
+  const originalContent = button.innerHTML;
+  button.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0zM4.5 7.5a.5.5 0 0 0 0 1h5.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3a.5.5 0 0 0-.708.708L10.293 7.5H4.5z"/></svg>';
+  button.disabled = true;
+
+  const formData = new FormData();
+  formData.append('quantity', '1');
+
+  const endpoint = addUrl || `/cart/add/${productId}/`;
+  fetch(endpoint, {
+    method: 'POST',
+    body: formData,
+    headers: {
+      'X-Requested-With': 'XMLHttpRequest',
+      'X-CSRFToken': getCsrfToken()
+    },
+    credentials: 'same-origin'
+  })
+  .then(async res => {
+    const contentType = res.headers.get('Content-Type') || '';
+    if (res.redirected || contentType.indexOf('text/html') !== -1) {
+      throw { success: false, message: 'Lütfen giriş yapın ve tekrar deneyin.' };
+    }
+    if (!res.ok) {
+      const j = await res.json().catch(() => ({ success: false, message: 'İstek başarısız.' }));
+      throw j;
+    }
+    return res.json();
+  })
+  .then(data => {
+    if (data.success) {
+      showNotification(data.message || `${productName} sepete eklendi`, 'success');
+      updateCartCount(data.cart_count);
+    } else {
+      showNotification(data.message || 'Ürün sepete eklenirken bir hata oluştu.', 'error');
+    }
+  })
+  .catch(err => {
+    console.error(err);
+    showNotification('Ürün sepete eklenirken bir hata oluştu.', 'error');
+  })
+  .finally(() => {
+    button.innerHTML = originalContent;
+    button.disabled = false;
+  });
+}
+
+function showNotification(message, type = 'success') {
+  const notification = document.getElementById('cart-notification');
+  const messageElement = document.getElementById('notification-message');
+  messageElement.textContent = message;
+  notification.style.background = type === 'error' ? '#ef4444' : '#10b981';
+  notification.style.display = 'block';
+  setTimeout(() => hideNotification(), 3000);
+}
+
+function hideNotification() {
+  document.getElementById('cart-notification').style.display = 'none';
+}
+
+function updateCartCount(count) {
+  const cartCountElements = document.querySelectorAll('.cart-count');
+  cartCountElements.forEach(el => { el.textContent = count; });
+}
+
+// Sayfa yüklendiğinde çalışacak kod
+document.addEventListener('DOMContentLoaded', function() {
+  console.log('Customer Dashboard JavaScript yüklendi');
+  
+  // Tüm sepete ekle butonlarını kontrol et
+  const cartButtons = document.querySelectorAll('.cart-btn, .btn-add-to-cart, .cart-btn-modern, .btn-cart-modern, .action-btn-modern.cart-btn-modern');
+  console.log('Sepete ekle butonları bulundu:', cartButtons.length);
+  
+  cartButtons.forEach((button, index) => {
+    console.log(`Buton ${index + 1}:`, button);
+    
+    // Butonlara event listener ekle
+    button.addEventListener('click', function(e) {
+      const productId = this.getAttribute('data-product-id');
+      const productName = this.getAttribute('data-product-name');
+      const addUrl = this.getAttribute('data-add-url');
+      
+      if (productId && productName) {
+        e.preventDefault();
+        addToCart(productId, productName, addUrl);
+      }
+    });
+  });
+});
+</script>
+{% endblock %}
+
+
+
+

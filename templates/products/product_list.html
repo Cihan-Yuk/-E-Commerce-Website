@@ -1,0 +1,773 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<!-- Modern Products Header -->
+<section class="products-hero">
+  <div class="container">
+    <div class="hero-content">
+      <h1>Ürün Kataloğu</h1>
+      <p>Binlerce ürün arasından aradığınızı bulun</p>
+  </div>
+    <form method="get" action="{% url 'products:list' %}" class="search-form">
+      <div class="search-row">
+        <input type="text" name="search" value="{{ request.GET.search|default:'' }}" placeholder="Ürün ara..." class="search-input">
+        <select name="category" class="search-select">
+            <option value="">Tüm Kategoriler</option>
+            {% for category in categories %}
+            <option value="{{ category.slug }}" {% if request.GET.category == category.slug %}selected{% endif %}>{{ category.name }}</option>
+            {% endfor %}
+          </select>
+        <select name="sort" class="search-select">
+          <option value="">Sırala</option>
+          <option value="newest" {% if request.GET.sort == 'newest' %}selected{% endif %}>En Yeni</option>
+          <option value="price" {% if request.GET.sort == 'price' %}selected{% endif %}>Fiyat</option>
+          <option value="name" {% if request.GET.sort == 'name' %}selected{% endif %}>İsim</option>
+        </select>
+        <button type="submit" class="search-btn">Ara</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- Products Grid -->
+<section class="products-section">
+  <div class="container">
+        {% if products %}
+        <div class="products-grid">
+          {% for product in products %}
+      <div class="product-card" data-category="{{ product.category.slug }}">
+        <a href="{% url 'products:detail' product.slug %}" class="card-link">
+          <div class="card-image">
+              {% if product.image %}
+              <img src="{{ product.image.url }}" alt="{{ product.name }}">
+              {% else %}
+              <div class="no-image">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="#9CA3AF" viewBox="0 0 16 16">
+                    <path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/>
+                    <path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2h-12zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1h12z"/>
+                  </svg>
+                </div>
+              {% endif %}
+              {% if product.stock <= 5 and product.stock > 0 %}
+              <div class="stock-badge low">Son {{ product.stock }}</div>
+              {% elif product.stock == 0 %}
+              <div class="stock-badge out">Tükendi</div>
+              {% endif %}
+            
+            <!-- Hover Actions (appears only on hover) -->
+            <div class="hover-actions">
+              <a href="{% url 'products:detail' product.slug %}" class="ha-btn ha-view" title="İncele" aria-label="İncele">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8z"/><circle cx="8" cy="8" r="2.5"/></svg>
+              </a>
+              {% if user.is_authenticated %}
+              <button class="ha-btn favorite-btn" title="Favorilere Ekle" aria-label="Favorilere Ekle" data-product-id="{{ product.id }}" data-product-name="{{ product.name|escapejs }}">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="m8 2.748-.717-.737C5.6.281 2.514.878 1.4 3.053c-.523 1.023-.641 2.5.314 4.385.92 1.815 2.834 3.989 6.286 6.357 3.452-2.368 5.365-4.542 6.286-6.357.955-1.886.838-3.362.314-4.385C13.486.878 10.4.28 8.717 2.01L8 2.748z"/></svg>
+              </button>
+              {% endif %}
+              <button class="ha-btn cart-btn" title="Sepete Ekle" aria-label="Sepete Ekle" data-product-id="{{ product.id }}" data-product-name="{{ product.name|escapejs }}" data-add-url="{% url 'cart:add' product.id %}" {% if product.stock == 0 %}disabled{% endif %}>
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M0 1.5A.5.5 0 0 1 .5 1H2l1 2h11a.5.5 0 0 1 .49.598l-1.5 7A.5.5 0 0 1 12 11H4a.5.5 0 0 1-.49-.402L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5z"/></svg>
+              </button>
+            </div>
+              </div>
+          <div class="card-content">
+            <div class="card-category">{{ product.category.name }}</div>
+            <h3 class="card-title">{{ product.name }}</h3>
+            <div class="card-price">₺{{ product.price }}</div>
+            <div class="card-actions">
+              <a href="{% url 'products:detail' product.slug %}" class="btn-view">İncele</a>
+              <button class="btn-cart" data-product-id="{{ product.id }}" data-product-name="{{ product.name|escapejs }}" data-product-price="{{ product.price }}" data-add-url="{% url 'cart:add' product.id %}">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                  <path d="M0 1.5A.5.5 0 0 1 .5 1H2l1 2h11a.5.5 0 0 1 .49.598l-1.5 7A.5.5 0 0 1 12 11H4a.5.5 0 0 1-.49-.402L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM4 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm8 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/>
+                    </svg>
+                Sepete Ekle
+              </button>
+            </div>
+          </div>
+        </a>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-products">
+          <div class="no-products-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" viewBox="0 0 16 16">
+              <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/>
+            </svg>
+          </div>
+      <h2>Ürün Bulunamadı</h2>
+      <p>Aradığınız kriterlere uygun ürün bulunamadı.</p>
+      <a href="{% url 'products:list' %}" class="btn-primary">Tüm Ürünleri Görüntüle</a>
+        </div>
+        {% endif %}
+  </div>
+      </section>
+
+<!-- Cart Notification -->
+<div id="cart-notification" class="cart-notification" style="display: none;">
+  <div class="notification-content">
+    <div class="notification-icon">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+        <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+        <path d="M10.97 4.97a.235.235 0 0 0-.02.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-1.071-1.05z"/>
+      </svg>
+    </div>
+    <div class="notification-text">
+      <strong>Ürün sepete eklendi!</strong>
+      <span id="notification-product-name"></span>
+    </div>
+    <button class="notification-close" onclick="closeCartNotification()">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+        <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<!-- Hidden CSRF Token -->
+<form id="csrf-form" style="display:none;">{% csrf_token %}</form>
+
+<style>
+/* Products Hero */
+.products-hero {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  color: white;
+  padding: 60px 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.products-hero::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(circle at 20% 80%, rgba(59, 130, 246, 0.15) 0%, transparent 50%),
+              radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.15) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.hero-content {
+  text-align: center;
+  margin-bottom: 40px;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-content h1 {
+  font-size: 48px;
+  font-weight: 900;
+  margin: 0 0 16px 0;
+  letter-spacing: -0.02em;
+}
+
+.hero-content p {
+  font-size: 20px;
+  opacity: 0.9;
+  margin: 0;
+}
+
+.search-form {
+  max-width: 800px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+.search-row {
+  display: flex;
+  gap: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
+  padding: 8px;
+}
+
+.search-input {
+  flex: 1;
+  background: white;
+  border: none;
+  border-radius: 12px;
+  padding: 16px 20px;
+  font-size: 16px;
+  color: #1f2937;
+  outline: none;
+}
+
+.search-input::placeholder {
+  color: #9ca3af;
+}
+
+.search-select {
+  background: white;
+  border: none;
+  border-radius: 12px;
+  padding: 16px 20px;
+  font-size: 16px;
+  color: #1f2937;
+  min-width: 160px;
+  outline: none;
+  cursor: pointer;
+}
+
+.search-btn {
+  background: linear-gradient(135deg, var(--brand-accent) 0%, var(--brand-accent-2) 100%);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 16px 32px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.search-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+}
+
+/* Products Section */
+.products-section {
+  padding: 60px 0;
+  background: #f8fafc;
+}
+
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;
+}
+
+.product-card {
+  background: white;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  border: 1px solid #e5e7eb;
+}
+
+.product-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 40px -4px rgba(0, 0, 0, 0.15);
+}
+
+.card-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+
+.card-image {
+  position: relative;
+  height: 200px;
+  background: #f3f4f6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* New hover actions */
+.hover-actions { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; gap: 10px; z-index: 10; background: rgba(0,0,0,0); }
+.product-card:hover .hover-actions { display: flex; background: rgba(0,0,0,0.55); }
+.ha-btn { width: 44px; height: 44px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.35); display: inline-flex; align-items: center; justify-content: center; background: rgba(17,24,39,0.4); color: #fff; backdrop-filter: blur(8px); transform: scale(.9); opacity: 0; transition: transform .2s ease, opacity .2s ease, background .2s ease; }
+.product-card:hover .ha-btn { transform: scale(1); opacity: 1; }
+.ha-view { background: rgba(255,255,255,0.9); color: #111827; }
+.ha-view:hover { background: #fff; }
+.favorite-btn.ha-btn { background: rgba(239,68,68,.9); }
+.favorite-btn.ha-btn:hover { background: rgba(239,68,68,1); }
+.cart-btn.ha-btn { background: rgba(59,130,246,.9); }
+.cart-btn.ha-btn:hover { background: rgba(59,130,246,1); }
+
+/* Ensure icons render crisp and centered */
+.ha-btn svg { width: 18px; height: 18px; display: block; pointer-events: none; }
+.ha-btn { box-sizing: border-box; }
+
+.overlay-buttons {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  transform: translateY(10px);
+  opacity: 0;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.product-card:hover .overlay-buttons {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.overlay-btn {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  backdrop-filter: blur(10px);
+  z-index: 11;
+  position: relative;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  transform: scale(0.85);
+  opacity: 0;
+}
+
+.view-btn {
+  background: rgba(255, 255, 255, 0.9);
+  color: #374151;
+}
+
+.view-btn:hover {
+  background: rgba(255, 255, 255, 1);
+  transform: scale(1.1);
+}
+
+.favorite-btn {
+  background: rgba(239, 68, 68, 0.9);
+  color: white;
+}
+
+.favorite-btn:hover {
+  background: rgba(239, 68, 68, 1);
+  transform: scale(1.1);
+}
+
+.favorite-btn.active {
+  background: rgba(239, 68, 68, 1);
+  color: white;
+}
+
+.cart-btn {
+  background: rgba(59, 130, 246, 0.9);
+  color: white;
+}
+
+.cart-btn:hover {
+  background: rgba(59, 130, 246, 1);
+  transform: scale(1.1);
+}
+
+.product-card:hover .overlay-btn {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.cart-btn:disabled {
+  background: rgba(156, 163, 175, 0.9);
+  cursor: not-allowed;
+  transform: none;
+}
+
+.card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.product-card:hover .card-image img {
+  transform: scale(1.05);
+}
+
+.no-image {
+  color: #9ca3af;
+}
+
+.stock-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.stock-badge.low {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.stock-badge.out {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.card-content {
+  padding: 20px;
+}
+
+.card-category {
+  font-size: 12px;
+  color: #6b7280;
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.card-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1f2937;
+  margin: 0 0 12px 0;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.card-price {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--brand-accent);
+  margin: 0 0 16px 0;
+}
+
+.card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.btn-view {
+  flex: 1;
+  background: #f3f4f6;
+  color: #374151;
+  text-decoration: none;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  transition: all 0.2s ease;
+  border: 1px solid #e5e7eb;
+}
+
+.btn-view:hover {
+  background: #e5e7eb;
+  color: #1f2937;
+  transform: translateY(-1px);
+}
+
+.btn-cart {
+  flex: 1;
+  background: linear-gradient(135deg, var(--brand-accent) 0%, var(--brand-accent-2) 100%);
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn-cart:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.btn-cart:active {
+  transform: translateY(0);
+}
+
+.btn-cart:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Cart Notification */
+.cart-notification {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 1000;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+  border: 1px solid #e5e7eb;
+  animation: slideInRight 0.3s ease;
+}
+
+.notification-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+}
+
+.notification-icon {
+  color: #10b981;
+  flex-shrink: 0;
+}
+
+.notification-text {
+  flex: 1;
+  color: #1f2937;
+}
+
+.notification-text strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.notification-text span {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.notification-close {
+  background: none;
+  border: none;
+  color: #9ca3af;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  transition: color 0.2s ease;
+}
+
+.notification-close:hover {
+  color: #6b7280;
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* No Products */
+.no-products {
+  text-align: center;
+  padding: 80px 20px;
+  color: #6b7280;
+}
+
+.no-products-icon {
+  margin-bottom: 24px;
+  color: #d1d5db;
+}
+
+.no-products h2 {
+  font-size: 24px;
+  font-weight: 700;
+  color: #374151;
+  margin: 0 0 12px 0;
+}
+
+.no-products p {
+  font-size: 16px;
+  margin: 0 0 32px 0;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, var(--brand-accent) 0%, var(--brand-accent-2) 100%);
+  color: white;
+  text-decoration: none;
+  padding: 12px 24px;
+  border-radius: 12px;
+  font-weight: 700;
+  transition: all 0.2s ease;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .hero-content h1 {
+    font-size: 32px;
+  }
+  
+  .hero-content p {
+    font-size: 16px;
+  }
+  
+  .search-row {
+    flex-direction: column;
+  }
+  
+  .search-select {
+    min-width: auto;
+  }
+  
+  .products-grid {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+  }
+  
+  .card-content {
+    padding: 16px;
+  }
+}
+</style>
+
+<script>
+// CSRF Token Functions
+function getCookie(name) {
+  const value = `; ${document.cookie}`;
+  const parts = value.split(`; ${name}=`);
+  if (parts.length === 2) return parts.pop().split(';').shift();
+}
+
+function getCsrfToken() {
+  const fromCookie = getCookie('csrftoken');
+  if (fromCookie) return fromCookie;
+  const input = document.querySelector('input[name="csrfmiddlewaretoken"]');
+  return input ? input.value : '';
+}
+
+// Cart Functions (use global app.js implementation to avoid conflicts)
+function addToCartList(productId, productName) {
+  if (typeof window.addToCart === 'function') {
+    window.addToCart(productId, productName, 1);
+  }
+}
+
+function showCartNotification(message, type = 'success') {
+  const notification = document.getElementById('cart-notification');
+  const productNameSpan = document.getElementById('notification-product-name');
+  
+  productNameSpan.textContent = message;
+  notification.style.background = type === 'error' ? '#ef4444' : '#10b981';
+  notification.style.display = 'block';
+  
+  // Auto hide after 3 seconds
+  setTimeout(() => {
+    closeCartNotification();
+  }, 3000);
+}
+
+function closeCartNotification() {
+  const notification = document.getElementById('cart-notification');
+  notification.style.display = 'none';
+}
+
+function updateCartCount() {
+  // Update cart count in header if exists
+  fetch('/cart/count/')
+    .then(response => response.json())
+    .then(data => {
+      const cartCount = document.querySelector('.cart-count');
+      if (cartCount) {
+        cartCount.textContent = data.count;
+      }
+    })
+    .catch(error => console.error('Error updating cart count:', error));
+}
+
+// Event Listeners
+document.addEventListener('DOMContentLoaded', function() {
+  // Add to cart buttons (both regular and overlay)
+  document.querySelectorAll('.btn-cart, .cart-btn').forEach(button => {
+    button.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      
+      const productId = this.getAttribute('data-product-id');
+      const productName = this.getAttribute('data-product-name');
+      const addUrl = this.getAttribute('data-add-url');
+      
+      // Disable button temporarily
+      this.disabled = true;
+      const originalContent = this.innerHTML;
+      this.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16"><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0zM4.5 7.5a.5.5 0 0 0 0 1h5.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3a.5.5 0 0 0-.708.708L10.293 7.5H4.5z"/></svg>';
+      
+      addToCartList(productId, productName);
+      
+      // Re-enable button after a short delay
+      setTimeout(() => {
+        this.disabled = false;
+        this.innerHTML = originalContent;
+      }, 1000);
+    });
+  });
+
+  // Favorite buttons
+  document.querySelectorAll('.favorite-btn').forEach(button => {
+    button.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      
+      const productId = this.getAttribute('data-product-id');
+      const productName = this.getAttribute('data-product-name');
+      
+      toggleFavorite(productId, productName, this);
+    });
+  });
+});
+
+// Toggle favorite function
+function toggleFavorite(productId, productName, button) {
+  const csrfToken = getCsrfToken();
+  
+  fetch(`/users/favorites/toggle/${productId}/`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRFToken': csrfToken
+    },
+    credentials: 'same-origin'
+  })
+  .then(async res => {
+    const contentType = res.headers.get('Content-Type') || '';
+    if (res.redirected || contentType.indexOf('text/html') !== -1) {
+      // Muhtemelen login gerekiyor
+      window.location.href = '/users/login/?next=' + encodeURIComponent(window.location.pathname + window.location.search);
+      return Promise.reject('login-required');
+    }
+    return res.json();
+  })
+  .then(data => {
+    if (data.success) {
+      showCartNotification(data.message, 'success');
+      if (data.is_favorited) {
+        button.classList.add('active');
+        button.title = 'Favorilerden Kaldır';
+      } else {
+        button.classList.remove('active');
+        button.title = 'Favorilere Ekle';
+      }
+    } else {
+      showCartNotification(data.message || 'Bir hata oluştu', 'error');
+    }
+  })
+  .catch(error => {
+    if (error !== 'login-required') {
+      console.error('Error:', error);
+      showCartNotification('Bir hata oluştu', 'error');
+    }
+  });
+}
+</script>
+
+{% endblock %}

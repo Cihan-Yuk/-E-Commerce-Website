@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="admin-layout">
+  <div class="admin-container">
+    <div class="admin-content">
+      <div class="admin-content-header">
+        <h2 class="admin-content-title">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          Siparişlerim
+        </h2>
+      </div>
+
+      <div class="admin-table-container">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Sipariş No</th>
+              <th>Ürün</th>
+              <th>Müşteri</th>
+              <th>Adet</th>
+              <th>Fiyat</th>
+              <th>Toplam</th>
+              <th>Tarih</th>
+              <th>Durum</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in orders %}
+            <tr>
+              <td>
+                <span style="font-weight: 600; color: #2d3748;">#{{ item.order.id }}</span>
+              </td>
+              <td>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                  {% if item.product.image %}
+                    <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 6px;">
+                  {% else %}
+                    <div style="width: 40px; height: 40px; background: #f3f4f6; border-radius: 6px; display: flex; align-items: center; justify-content: center;">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#9ca3af" viewBox="0 0 16 16">
+                        <path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/>
+                        <path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2h-12zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1h12z"/>
+                      </svg>
+                    </div>
+                  {% endif %}
+                  <div>
+                    <div style="font-weight: 600; color: #2d3748;">{{ item.product.name }}</div>
+                    <div style="font-size: 12px; color: #718096;">{{ item.product.category.name }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span style="font-weight: 500; color: #4a5568;">{{ item.order.user.username }}</span>
+              </td>
+              <td>
+                <span style="font-weight: 600; color: #2d3748;">{{ item.quantity }}</span>
+              </td>
+              <td>
+                <span style="font-weight: 600; color: #059669;">{{ item.price }} ₺</span>
+              </td>
+              <td>
+                <span style="font-weight: 600; color: #059669;">{{ item.total_price }} ₺</span>
+              </td>
+              <td>
+                <span style="font-size: 12px; color: #718096;">{{ item.order.created_at|date:"d.m.Y H:i" }}</span>
+              </td>
+              <td>
+                {% if item.order.status == 'pending' %}
+                  <span style="background: #fef3c7; color: #d97706; padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: 500;">
+                    Beklemede
+                  </span>
+                {% elif item.order.status == 'processing' %}
+                  <span style="background: #dbeafe; color: #2563eb; padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: 500;">
+                    İşleniyor
+                  </span>
+                {% elif item.order.status == 'shipped' %}
+                  <span style="background: #f0f9ff; color: #0369a1; padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: 500;">
+                    Kargoda
+                  </span>
+                {% elif item.order.status == 'delivered' %}
+                  <span style="background: #f0fdf4; color: #16a34a; padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: 500;">
+                    Teslim Edildi
+                  </span>
+                {% elif item.order.status == 'cancelled' %}
+                  <span style="background: #fef2f2; color: #dc2626; padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: 500;">
+                    İptal Edildi
+                  </span>
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="8" style="text-align: center; padding: 40px; color: #718096;">
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 16px;">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="#d1d5db" viewBox="0 0 16 16">
+                    <path d="M0 2.5A1.5 1.5 0 0 1 1.5 1h11A1.5 1.5 0 0 1 14 2.5v10a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 0 12.5v-10zM1.5 2a.5.5 0 0 0-.5.5v10a.5.5 0 0 0 .5.5h11a.5.5 0 0 0 .5-.5v-10a.5.5 0 0 0-.5-.5h-11z"/>
+                    <path d="M1 5.5A.5.5 0 0 1 1.5 5h11a.5.5 0 0 1 0 1h-11A.5.5 0 0 1 1 5.5zm0 3A.5.5 0 0 1 1.5 8h11a.5.5 0 0 1 0 1h-11A.5.5 0 0 1 1 8.5zm0 3A.5.5 0 0 1 1.5 11h11a.5.5 0 0 1 0 1h-11A.5.5 0 0 1 1 11.5z"/>
+                  </svg>
+                  <div>
+                    <div style="font-size: 18px; font-weight: 600; margin-bottom: 8px;">Henüz sipariş bulunmuyor</div>
+                    <div style="font-size: 14px; color: #9ca3af;">Ürünleriniz satıldığında burada görünecek</div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

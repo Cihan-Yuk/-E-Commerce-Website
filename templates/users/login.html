@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="login-container">
+  <div class="login-background">
+    <div class="login-background-overlay"></div>
+  </div>
+  
+  <div class="login-content">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="login-logo">
+          <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM3.102 4l1.313 7h8.17l1.313-7H3.102zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+          </svg>
+        </div>
+        <h1 class="login-title">Hoş Geldiniz</h1>
+        <p class="login-subtitle">Hesabınıza giriş yapın ve alışverişe devam edin</p>
+      </div>
+
+      {% if messages %}
+        <div class="messages">
+          {% for message in messages %}
+            <div class="message message-{{ message.tags }}">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                {% if message.tags == 'error' %}
+                  <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                  <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/>
+                {% else %}
+                  <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                  <path d="M10.97 4.97a.235.235 0 0 0-.02.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
+                {% endif %}
+              </svg>
+              {{ message }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post" class="login-form">
+        {% csrf_token %}
+        
+        <div class="form-group">
+          <label for="username" class="form-label">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+              <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/>
+              <path fill-rule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8zm8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1z"/>
+            </svg>
+            Kullanıcı Adı
+          </label>
+          <input 
+            type="text" 
+            name="username" 
+            id="username" 
+            class="form-input" 
+            placeholder="Kullanıcı adınızı girin"
+            required
+            autocomplete="username"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="password" class="form-label">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+              <path d="M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2zm3 6V3a3 3 0 1 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/>
+            </svg>
+            Şifre
+          </label>
+          <div class="password-input-group">
+            <input 
+              type="password" 
+              name="password" 
+              id="password" 
+              class="form-input" 
+              placeholder="Şifrenizi girin"
+              required
+              autocomplete="current-password"
+            >
+            <button type="button" class="password-toggle" onclick="togglePassword()">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" class="eye-icon">
+                <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8zM1.173 8a13.133 13.133 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.133 13.133 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5c-2.12 0-3.879-1.168-5.168-2.457A13.134 13.134 0 0 1 1.172 8z"/>
+                <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0z"/>
+              </svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" class="eye-slash-icon" style="display: none;">
+                <path d="M13.359 11.238C15.06 9.72 16 8 16 8s-3-5.5-8-5.5a7.028 7.028 0 0 0-2.79.588l.77.771A5.944 5.944 0 0 1 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.134 13.134 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755-.165.165-.337.328-.517.486l.708.709z"/>
+                <path d="M11.297 9.176a3.5 3.5 0 0 0-4.474-4.474l.823.823a2.5 2.5 0 0 1 2.829 2.829l.822.822zm-2.943 1.299.822.822a3.5 3.5 0 0 1-4.474-4.474l.823.823a2.5 2.5 0 0 0 2.829 2.829z"/>
+                <path d="M3.35 5.47c-.18.16-.353.322-.518.487A13.134 13.134 0 0 0 1.172 8l.195.288c.335.48.83 1.12 1.465 1.755C4.121 11.332 5.881 12.5 8 12.5c.716 0 1.39-.133 2.02-.36l.77.772A7.029 7.029 0 0 1 8 13.5C3 13.5 0 8 0 8s.939-1.721 2.641-3.238l.708.709zm10.296 8.884-12-12 .708-.708 12 12-.708.708z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="login-button">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+            <path fill-rule="evenodd" d="M10 12.5a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v2a.5.5 0 0 0 1 0v-2A1.5 1.5 0 0 0 9.5 2h-8A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-2a.5.5 0 0 0-1 0v2z"/>
+            <path fill-rule="evenodd" d="M15.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 0 0-.708.708L14.293 7.5H5.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3z"/>
+          </svg>
+          Giriş Yap
+        </button>
+
+        <div class="post-actions">
+          <a href="{% url 'users:password_reset' %}" class="forgot-password">Şifremi Unuttum</a>
+          <a href="{% url 'users:register' %}" class="register-inline">Hesabınız yok mu? Yeni Hesap Oluştur</a>
+        </div>
+      </form>
+      
+    </div>
+  </div>
+</div>
+
+<style>
+.login-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background: var(--brand-dark);
+  padding: 20px;
+}
+
+.login-background { position: absolute; inset: 0; background: radial-gradient(500px 260px at 20% 80%, color-mix(in srgb, var(--brand-accent) 12%, transparent), transparent), radial-gradient(400px 220px at 80% 30%, color-mix(in srgb, var(--brand-accent-2) 12%, transparent), transparent); opacity: .5; }
+.login-background-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.18), rgba(0,0,0,0)); }
+
+.login-content { position: relative; z-index: 1; width: 100%; max-width: 450px; }
+
+.login-card { background: #111827; color: #e5e7eb; border-radius: 20px; padding: 40px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.06); }
+
+.login-header { text-align: center; margin-bottom: 30px; }
+.login-logo { width: 80px; height: 80px; background: #1f2937; border-radius: 20px; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; color: #f8fafc; border: 1px solid rgba(255,255,255,0.06); }
+
+.login-title { font-size: 28px; font-weight: 700; color: #f8fafc; margin: 0 0 8px 0; }
+.login-subtitle { color: #cbd5e1; font-size: 16px; margin: 0; }
+
+.messages { margin-bottom: 24px; }
+.message { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 8px; font-size: 14px; margin-bottom: 8px; }
+.message-error { background: #7f1d1d; color: #fecaca; border: 1px solid #991b1b; }
+.message-success { background: #064e3b; color: #bbf7d0; border: 1px solid #065f46; }
+
+.login-form { display: flex; flex-direction: column; gap: 20px; }
+.form-group { display: flex; flex-direction: column; gap: 8px; }
+.form-label { display: flex; align-items: center; gap: 8px; font-weight: 500; color: #e5e7eb; font-size: 14px; }
+.form-label svg { color: #94a3b8; }
+.form-input { padding: 14px 16px; border: 1px solid #334155; border-radius: 12px; font-size: 16px; transition: all 0.2s; background: #0f172a; color: #f8fafc; }
+.form-input::placeholder { color: #94a3b8; }
+.form-input:focus { outline: none; border-color: var(--brand-accent); background: #0b1220; box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-accent) 18%, transparent); }
+
+.password-input-group { position: relative; }
+.password-toggle { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #94a3b8; cursor: pointer; padding: 4px; border-radius: 4px; transition: color 0.2s; }
+.password-toggle:hover { color: #e5e7eb; }
+
+.form-options { display: flex; justify-content: flex-end; }
+.forgot-password { color: var(--brand-accent); text-decoration: none; font-size: 14px; font-weight: 500; transition: color 0.2s; }
+.forgot-password:hover { color: var(--brand-accent-3); text-decoration: underline; }
+
+.login-button { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 16px 24px; background: linear-gradient(135deg, var(--brand-accent) 0%, var(--brand-accent-2) 100%); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.2s; margin-top: 8px; }
+.login-button:hover { transform: translateY(-2px); box-shadow: 0 8px 25px color-mix(in srgb, var(--brand-accent) 30%, transparent); }
+.login-button:active { transform: translateY(0); }
+
+.post-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.register-inline { color: #e5e7eb; text-decoration: none; font-size: 14px; font-weight: 500; display: inline-block; }
+.register-inline:hover { text-decoration: underline; color: var(--brand-accent-2); }
+
+@media (max-width: 480px) { .login-card { padding: 30px 20px; } .login-title { font-size: 24px; } .login-logo { width: 60px; height: 60px; } }
+</style>
+
+<script>
+function togglePassword() {
+  const passwordInput = document.getElementById('password');
+  const eyeIcon = document.querySelector('.eye-icon');
+  const eyeSlashIcon = document.querySelector('.eye-slash-icon');
+  if (passwordInput.type === 'password') { passwordInput.type = 'text'; eyeIcon.style.display = 'none'; eyeSlashIcon.style.display = 'block'; }
+  else { passwordInput.type = 'password'; eyeIcon.style.display = 'block'; eyeSlashIcon.style.display = 'none'; }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  const form = document.querySelector('.login-form');
+  const inputs = form.querySelectorAll('input');
+  inputs.forEach(input => {
+    input.addEventListener('focus', function() { this.parentElement.classList.add('focused'); });
+    input.addEventListener('blur', function() { this.parentElement.classList.remove('focused'); });
+  });
+  form.addEventListener('submit', function(e) {
+    const submitButton = form.querySelector('.login-button');
+    const originalText = submitButton.innerHTML;
+    submitButton.innerHTML = `
+      <svg class="animate-spin" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+        <path d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"/>
+      </svg>
+      Giriş Yapılıyor...
+    `;
+    submitButton.disabled = true;
+    setTimeout(() => { submitButton.innerHTML = originalText; submitButton.disabled = false; }, 3000);
+  });
+});
+
+const style = document.createElement('style');
+style.textContent = `
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .animate-spin { animation: spin 1s linear infinite; }
+  .form-group.focused .form-label { color: var(--brand-accent); }
+  .form-group.focused .form-label svg { color: var(--brand-accent); }
+`;
+document.head.appendChild(style);
+</script>
+{% endblock %}
+
+
